@@ -1,0 +1,345 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Checkout — PCCOER Smart Canteen</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="19e496f893270130===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#EA580C',
+        'accent-soft': '#FFF3EB',
+        'on-accent': '#212121',
+        'success': '#15803D',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#14532D',
+        'warning': '#B45309',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#78350F',
+        'danger': '#B91C1C',
+        'danger-soft': '#FEE2E2',
+        'on-danger-soft': '#7F1D1D',
+        'light-primary': '#14532D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCFCE7',
+        'light-on-primary-container': '#052E16',
+        'light-secondary': '#A73A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE7',
+        'light-on-secondary-container': '#5A1C00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#191C19',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E1E5DF',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F8F5',
+        'light-surface-container': '#EFF2EC',
+        'light-surface-container-high': '#E7EBE3',
+        'light-surface-container-highest': '#DEE3DA',
+        'light-on-surface': '#191C19',
+        'light-surface-variant': '#DCE5DA',
+        'light-on-surface-variant': '#404941',
+        'light-outline': '#717970',
+        'light-outline-variant': '#C9D1C7',
+        'light-inverse-surface': '#2E312D',
+        'light-inverse-on-surface': '#EFF2EB',
+        'light-inverse-primary': '#96D5A3',
+        'dark-primary': '#96D5A3',
+        'dark-on-primary': '#00391A',
+        'dark-primary-container': '#14532D',
+        'dark-on-primary-container': '#C3FFCE',
+        'dark-secondary': '#FFB599',
+        'dark-on-secondary': '#5A1C00',
+        'dark-secondary-container': '#7F2B00',
+        'dark-on-secondary-container': '#FFDBCE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111411',
+        'dark-on-background': '#E1E3DD',
+        'dark-surface': '#111411',
+        'dark-surface-dim': '#111411',
+        'dark-surface-bright': '#373A36',
+        'dark-surface-container-lowest': '#0C0F0C',
+        'dark-surface-container-low': '#191C19',
+        'dark-surface-container': '#1D201D',
+        'dark-surface-container-high': '#272B27',
+        'dark-surface-container-highest': '#323632',
+        'dark-on-surface': '#E1E3DD',
+        'dark-surface-variant': '#404941',
+        'dark-on-surface-variant': '#C0C9BE',
+        'dark-outline': '#8A9389',
+        'dark-outline-variant': '#404941',
+        'dark-inverse-surface': '#E1E3DD',
+        'dark-inverse-on-surface': '#2E312D',
+        'dark-inverse-primary': '#2E6A41',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-surface">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center gap-gutter-md">
+      <a href="../pickup-slot/SelectPickupTime.html" aria-label="Back to Pickup Slot" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col">
+        <h1 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Payment Checkout</h1>
+        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PCCOER Smart Canteen</span>
+      </div>
+    </header>
+
+    <!-- Progress Indicator -->
+    <div class="px-page-margin py-gutter-md bg-light-surface-container-low border-b border-light-outline-variant">
+      <ol class="flex items-center justify-between gap-gutter-xs font-label text-label-sm">
+        <li class="flex items-center gap-1 text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px] text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-sm">Cart</span>
+        </li>
+        <span class="text-light-on-surface-variant" aria-hidden="true">→</span>
+        <li class="flex items-center gap-1 text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px] text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-sm">Pickup Slot</span>
+        </li>
+        <span class="text-light-on-surface-variant" aria-hidden="true">→</span>
+        <li class="flex items-center gap-1 text-light-primary">
+          <span class="w-4 h-4 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center text-[11px]">3</span>
+          <span data-design-text-token="label-sm">Payment</span>
+        </li>
+        <span class="text-light-on-surface-variant" aria-hidden="true">→</span>
+        <li class="flex items-center gap-1 text-light-on-surface-variant">
+          <span data-design-text-token="label-sm">Confirmation</span>
+        </li>
+      </ol>
+    </div>
+
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Selected Pickup Slot -->
+      <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">schedule</span>
+          <div>
+            <span class="block font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Selected Pickup Time</span>
+            <span class="font-title text-title-sm text-light-on-surface tabular-nums" data-design-text-token="title-sm">Morning Break · 10:30 AM – 10:45 AM</span>
+          </div>
+        </div>
+        <a href="../pickup-slot/SelectPickupTime.html" class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Change</a>
+      </section>
+
+      <!-- Order Summary -->
+      <section class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Order Summary</h2>
+        <ul class="divide-y divide-light-outline-variant">
+          <li class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">2× Vada Pav</span>
+              <span class="block font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">₹20 each</span>
+            </div>
+            <span class="font-title text-title-sm text-light-on-surface tabular-nums" data-design-text-token="title-sm">₹40</span>
+          </li>
+          <li class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">1× Grilled Veg Sandwich</span>
+              <span class="block font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">₹45 each</span>
+            </div>
+            <span class="font-title text-title-sm text-light-on-surface tabular-nums" data-design-text-token="title-sm">₹45</span>
+          </li>
+          <li class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div>
+              <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">1× Cutting Chai</span>
+              <span class="block font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">₹15 each</span>
+            </div>
+            <span class="font-title text-title-sm text-light-on-surface tabular-nums" data-design-text-token="title-sm">₹15</span>
+          </li>
+        </ul>
+
+        <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Subtotal</span>
+            <span class="font-body text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">₹100</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Eco Paper Packaging</span>
+            <span class="font-body text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">₹5</span>
+          </div>
+          <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+            <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Final Payable</span>
+            <span class="font-headline text-headline-sm text-light-primary tabular-nums" data-design-text-token="headline-sm">₹105</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payment Methods -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Payment Method</h2>
+
+        <!-- UPI -->
+        <label class="rounded-lg bg-light-surface border-2 border-light-primary p-gutter-md flex flex-col gap-gutter-md cursor-pointer">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <input type="radio" name="payMethod" checked class="text-light-primary focus:ring-light-primary">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">UPI Instant Pay</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Recommended</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" class="py-gutter-sm px-gutter-sm rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface hover:border-light-primary">
+              <span data-design-text-token="label-sm">Google Pay</span>
+            </button>
+            <button type="button" class="py-gutter-sm px-gutter-sm rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface hover:border-light-primary">
+              <span data-design-text-token="label-sm">PhonePe</span>
+            </button>
+            <button type="button" class="py-gutter-sm px-gutter-sm rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface hover:border-light-primary">
+              <span data-design-text-token="label-sm">Paytm</span>
+            </button>
+          </div>
+        </label>
+
+        <!-- Debit / Credit Cards -->
+        <label class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex items-center justify-between cursor-pointer hover:border-light-primary">
+          <div class="flex items-center gap-gutter-sm">
+            <input type="radio" name="payMethod" class="text-light-primary focus:ring-light-primary">
+            <div>
+              <span class="block font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Debit &amp; Credit Cards</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Visa, Mastercard, RuPay</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-outline" aria-hidden="true">credit_card</span>
+        </label>
+
+        <!-- Net Banking -->
+        <label class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex items-center justify-between cursor-pointer hover:border-light-primary">
+          <div class="flex items-center gap-gutter-sm">
+            <input type="radio" name="payMethod" class="text-light-primary focus:ring-light-primary">
+            <div>
+              <span class="block font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Net Banking</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">SBI, HDFC, ICICI &amp; Campus Banks</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-outline" aria-hidden="true">account_balance</span>
+        </label>
+      </section>
+
+      <!-- Payment State Preview (Pending / Failed / Cancelled) -->
+      <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Backend Verification States</span>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="setPaymentAlert(&#39;pending&#39;)" class="px-2 py-1 rounded-sm bg-accent-soft text-light-secondary font-label text-label-sm">Pending</button>
+            <button type="button" onclick="setPaymentAlert(&#39;failed&#39;)" class="px-2 py-1 rounded-sm bg-danger-soft text-on-danger-soft font-label text-label-sm">Failed</button>
+            <button type="button" onclick="setPaymentAlert(&#39;clear&#39;)" class="px-2 py-1 rounded-sm bg-light-surface border border-light-outline-variant font-label text-label-sm">Reset</button>
+          </div>
+        </div>
+        <div id="paymentStateAlert" class="hidden rounded-DEFAULT p-gutter-sm flex items-start gap-gutter-sm"></div>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          Orders are confirmed only after gateway verification succeeds.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- Sticky Pay Now Footer -->
+    <footer class="sticky bottom-0 z-20 bg-light-surface border-t border-light-outline-variant px-page-margin py-gutter-md">
+      <a href="../order-confirmation/OrderConfirmation.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 tabular-nums">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+        <span data-design-text-token="label-lg">Pay ₹105 Now</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    function setPaymentAlert(state) {
+      const box = document.getElementById('paymentStateAlert');
+      if (state === 'clear') {
+        box.className = 'hidden';
+        box.innerHTML = '';
+        return;
+      }
+      if (state === 'pending') {
+        box.className = 'rounded-DEFAULT p-gutter-sm bg-accent-soft text-light-secondary flex items-start gap-gutter-sm';
+        box.innerHTML = '<span class="material-symbols-outlined text-[18px] shrink-0">hourglass_top</span><span class="font-body text-body-sm">Payment pending bank verification. Do not press back until confirmed.</span>';
+      } else if (state === 'failed') {
+        box.className = 'rounded-DEFAULT p-gutter-sm bg-danger-soft text-on-danger-soft flex items-start gap-gutter-sm';
+        box.innerHTML = '<span class="material-symbols-outlined text-[18px] shrink-0">error</span><span class="font-body text-body-sm">UPI transaction declined or timed out. No amount was debited; retry payment.</span>';
+      }
+    }
+  </script>
+
+
+</body></html>

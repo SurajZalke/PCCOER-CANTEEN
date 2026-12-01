@@ -1,0 +1,8 @@
+{
+  "name": "PCCOER Smart Canteen",
+  "description": "Order Smart. Skip the Queue. Campus food pre-ordering, break slot booking, digital QR receipts, live order tracking, and canteen staff operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

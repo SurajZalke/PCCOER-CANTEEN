@@ -1,0 +1,945 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
+import { onMessage } from 'firebase/messaging';
+import { AuthModal } from './components/AuthModal.tsx';
+import { LoginHeader, type LoginRoleTab } from './components/LoginHeader.tsx';
+import { OrderConfirmationView } from './components/OrderConfirmationView.tsx';
+import { OrderTrackingView } from './components/OrderTrackingView.tsx';
+import { PaymentCheckoutView } from './components/PaymentCheckoutView.tsx';
+import { SelectPickupTimeView } from './components/SelectPickupTimeView.tsx';
+import { StaffLogin } from './components/StaffLogin.tsx';
+import type { StudentScreen } from './components/StudentHeader.tsx';
+import { StudentLogin } from './components/StudentLogin.tsx';
+import { StudentOrdersView } from './components/StudentOrdersView.tsx';
+import { StudentProfileView } from './components/StudentProfileView.tsx';
+import { StaffDashboard } from './pages/StaffDashboard.tsx';
+import { StudentDashboard } from './pages/StudentDashboard.tsx';
+import { initialCanteenState } from './data/initialData.ts';
+import { auth, getMessagingIfSupported, testConnection } from './firebase.ts';
+import {
+  addStaffMemberInFirestore,
+  createFoodItemInFirestore,
+  createHygieneIssueInFirestore,
+  createTimeSlotInFirestore,
+  deleteFoodItemInFirestore,
+  deleteStaffMemberInFirestore,
+  ensureUserProfile,
+  markNotificationReadInFirestore,
+  placeOrderTransaction,
+  seedInitialFirestoreData,
+  subscribeAppSettings,
+  subscribeFeedback,
+  subscribeFoodItems,
+  subscribeHygieneLogs,
+  subscribeNotifications,
+  subscribeOrders,
+  subscribePayments,
+  subscribeStaffRoster,
+  subscribeTimeSlots,
+  submitFeedbackInFirestore,
+  toggleHygieneIssueResolvedInFirestore,
+  toggleHygieneLogInFirestore,
+  toggleStaffActiveInFirestore,
+  toggleTimeSlotInFirestore,
+  updateAppSettingsInFirestore,
+  updateFoodItemInFirestore,
+  updateOrderStatusInFirestore,
+  updateUserProfileInFirestore,
+  uploadFoodImage,
+  verifyPickupQRInFirestore,
+} from './services/firestoreService.ts';
+import type {
+  AppSettingsRecord,
+  CanteenState,
+  CartItem,
+  FeedbackRecord,
+  FoodCategory,
+  HygieneChecklistItem,
+  HygieneReport,
+  MenuItem,
+  NotificationItem,
+  Order,
+  OrderStatus,
+  PaymentMethod,
+  PaymentRecord,
+  StaffMemberRecord,
+  StudentProfile,
+  TimeSlot,
+} from './types/canteen.ts';
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+    };
+  }
+}
+
+export default function App() {
+  const [fbUser, setFbUser] = useState<FirebaseUser | null>(null);
+  const [student, setStudent] = useState<StudentProfile>({
+    ...initialCanteenState.student,
+    uid: undefined,
+    role: 'student',
+  });
+
+  // Live Firestore collections (with initial preview fallback before seeding)
+  const [liveMenu, setLiveMenu] = useState<MenuItem[]>([]);
+  const [liveSlots, setLiveSlots] = useState<TimeSlot[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [feedbackList, setFeedbackList] = useState<FeedbackRecord[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [hygieneChecklist, setHygieneChecklist] = useState<HygieneChecklistItem[]>(
+    initialCanteenState.hygieneChecklist
+  );
+  const [hygieneReports, setHygieneReports] = useState<HygieneReport[]>([]);
+  const [staffRoster, setStaffRoster] = useState<StaffMemberRecord[]>([]);
+  const [appSettings, setAppSettings] = useState<AppSettingsRecord | null>(null);
+
+  const [mode, setMode] = useState<'student' | 'admin' | 'login'>(() => {
+    const hash = window.location.hash.toLowerCase();
+    if (hash === '#login' || hash === '#student-login' || hash === '#staff-login') {
+      return 'login';
+    }
+    return 'student';
+  });
+  const [loginRoleTab, setLoginRoleTab] = useState<LoginRoleTab>(() => {
+    return window.location.hash.toLowerCase() === '#staff-login' ? 'staff' : 'student';
+  });
+  const [studentScreen, setStudentScreen] = useState<StudentScreen>('home');
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [selectedSlotId, setSelectedSlotId] = useState<string>('slot-morning');
+  const [activeOrderId, setActiveOrderId] = useState<string>('');
+  const [redeemPoints, setRedeemPoints] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [runtimeError, setRuntimeError] = useState<string | null>(null);
+  const [razorpayMode, setRazorpayMode] = useState<
+    'razorpay-live' | 'razorpay-test' | 'sandbox-test'
+  >('sandbox-test');
+
+  const isCatalogSeeded = liveMenu.length > 0 && liveSlots.length > 0;
+  const kitchenOnline = appSettings?.kitchenOnline ?? true;
+  const menu = liveMenu.length > 0 ? liveMenu : initialCanteenState.menu;
+  const slots = liveSlots.length > 0 ? liveSlots : initialCanteenState.slots;
+
+  const isSignedIn = Boolean(fbUser);
+  const isVerifiedUser = Boolean(
+    fbUser && (fbUser.emailVerified || Boolean(fbUser.phoneNumber))
+  );
+
+  useEffect(() => {
+    const formatReadableError = (raw: unknown): string | null => {
+      const msg = raw instanceof Error ? raw.message : typeof raw === 'string' ? raw : '';
+      if (!msg) return null;
+      try {
+        const parsed = JSON.parse(msg) as { error?: string; path?: string };
+        if (parsed?.error) {
+          return `Database access error${parsed.path ? ` (${parsed.path})` : ''}: ${parsed.error}`;
+        }
+      } catch {
+        // Ignore non-JSON errors
+      }
+      return null;
+    };
+
+    const onUnhandled = (e: PromiseRejectionEvent) => {
+      const formatted = formatReadableError(e.reason);
+      if (formatted) {
+        setRuntimeError(formatted);
+      }
+    };
+    const onErr = (e: ErrorEvent) => {
+      const formatted = formatReadableError(e.error || e.message);
+      if (formatted) {
+        setRuntimeError(formatted);
+      }
+    };
+    window.addEventListener('unhandledrejection', onUnhandled);
+    window.addEventListener('error', onErr);
+    return () => {
+      window.removeEventListener('unhandledrejection', onUnhandled);
+      window.removeEventListener('error', onErr);
+    };
+  }, []);
+
+  // Startup health check + Razorpay config check + FCM foreground listener
+  useEffect(() => {
+    testConnection();
+    fetch('/api/payments/razorpay/config')
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (cfg: { mode?: 'razorpay-live' | 'razorpay-test' | 'sandbox-test' } | null) => {
+          if (cfg?.mode) setRazorpayMode(cfg.mode);
+        }
+      )
+      .catch(() => {});
+
+    let unsubMsg: (() => void) | undefined;
+    getMessagingIfSupported().then((messaging) => {
+      if (!messaging) return;
+      unsubMsg = onMessage(messaging, (payload) => {
+        if (payload.notification?.title) {
+          setNotifications((prev) => [
+            {
+              id: `fcm-${Date.now()}`,
+              title: payload.notification?.title || 'Canteen Update',
+              message: payload.notification?.body || '',
+              time: 'Just now',
+              read: false,
+            },
+            ...prev,
+          ]);
+        }
+      });
+    });
+
+    return () => {
+      unsubMsg?.();
+    };
+  }, []);
+
+  // Public Firestore subscriptions (Menu, Time Slots, Canteen Settings)
+  useEffect(() => {
+    const unsubFood = subscribeFoodItems(setLiveMenu);
+    const unsubSlots = subscribeTimeSlots(setLiveSlots);
+    const unsubSettings = subscribeAppSettings(setAppSettings);
+    return () => {
+      unsubFood();
+      unsubSlots();
+      unsubSettings();
+    };
+  }, []);
+
+  // Auth state + user-scoped Firestore listeners
+  const syncSignedInUser = useCallback(async (user: FirebaseUser | null) => {
+    setFbUser(user);
+    if (!user) {
+      setStudent({
+        ...initialCanteenState.student,
+        uid: undefined,
+        role: 'student',
+      });
+      setOrders([]);
+      setPayments([]);
+      setFeedbackList([]);
+      setNotifications([]);
+      setStaffRoster([]);
+      setMode((prev) => (prev === 'admin' ? 'student' : prev));
+      return;
+    }
+
+    const profile = await ensureUserProfile(user);
+    setStudent(profile);
+    if (profile.role === 'admin') {
+      await seedInitialFirestoreData(user.uid, profile.name);
+    }
+  }, []);
+
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (user) => {
+      syncSignedInUser(user).catch((err) => {
+        console.error('Auth sync error:', err);
+      });
+    });
+    return () => unsubAuth();
+  }, [syncSignedInUser]);
+
+  useEffect(() => {
+    if (!fbUser || !student.uid) return;
+
+    const unsubOrders = subscribeOrders(student.uid, student.role, setOrders);
+    const unsubNotifs = subscribeNotifications(student.uid, setNotifications);
+    const unsubPayments = subscribePayments(student.uid, student.role, setPayments);
+    const unsubFeedback = subscribeFeedback(student.uid, student.role, setFeedbackList);
+
+    let unsubHygiene: (() => void) | undefined;
+    let unsubStaff: (() => void) | undefined;
+
+    if (student.role === 'staff' || student.role === 'admin') {
+      unsubHygiene = subscribeHygieneLogs((checklist, reports) => {
+        if (checklist.length > 0) setHygieneChecklist(checklist);
+        setHygieneReports(reports);
+      });
+    }
+    if (student.role === 'admin') {
+      unsubStaff = subscribeStaffRoster(setStaffRoster);
+    }
+
+    return () => {
+      unsubOrders();
+      unsubNotifs();
+      unsubPayments();
+      unsubFeedback();
+      unsubHygiene?.();
+      unsubStaff?.();
+    };
+  }, [fbUser, student.uid, student.role]);
+
+  const handleRefreshUser = async () => {
+    if (!auth.currentUser) return;
+    await auth.currentUser.reload();
+    await syncSignedInUser(auth.currentUser);
+  };
+
+  const openLoginPortal = useCallback((role: LoginRoleTab = 'student') => {
+    setLoginRoleTab(role);
+    setMode('login');
+    window.location.hash = role === 'staff' ? '#staff-login' : '#student-login';
+  }, []);
+
+  const closeLoginPortal = useCallback(() => {
+    setMode('student');
+    if (
+      window.location.hash === '#login' ||
+      window.location.hash === '#student-login' ||
+      window.location.hash === '#staff-login'
+    ) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#staff-login') {
+        setLoginRoleTab('staff');
+        setMode('login');
+      } else if (hash === '#student-login' || hash === '#login') {
+        setLoginRoleTab('student');
+        setMode('login');
+      } else if (hash === '#staff-dashboard') {
+        if (student.role === 'staff' || student.role === 'admin') {
+          setMode('admin');
+        } else {
+          setLoginRoleTab('staff');
+          setMode('login');
+        }
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [student.role]);
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    setCart([]);
+    setMode('student');
+    setStudentScreen('home');
+  };
+
+  const handleOpenAdmin = () => {
+    if (student.role === 'staff' || student.role === 'admin') {
+      setMode('admin');
+    } else {
+      openLoginPortal('staff');
+    }
+  };
+
+  const handleOpenStudentAuth = () => {
+    if (isSignedIn && !isVerifiedUser) {
+      setAuthModalOpen(true);
+    } else {
+      openLoginPortal('student');
+    }
+  };
+
+  const combinedState: CanteenState = useMemo(
+    () => ({
+      student,
+      menu,
+      slots,
+      orders,
+      payments,
+      feedback: feedbackList,
+      hygieneChecklist,
+      hygieneReports,
+      notifications,
+      staffRoster,
+      appSettings: appSettings || undefined,
+      fridgeTempC: appSettings?.fridgeTempC ?? 3.8,
+      kitchenOnline: appSettings?.kitchenOnline ?? true,
+      baseline: {
+        historicalOrdersToday: 0,
+        historicalSalesToday: 0,
+        historicalPendingToday: 0,
+        historicalCompletedToday: 0,
+        historicalCancelledToday: 0,
+      },
+    }),
+    [
+      student,
+      menu,
+      slots,
+      orders,
+      payments,
+      feedbackList,
+      hygieneChecklist,
+      hygieneReports,
+      notifications,
+      staffRoster,
+      appSettings,
+    ]
+  );
+
+  const activeOrder = useMemo(() => {
+    const byId = orders.find((o) => o.id === activeOrderId || o.docId === activeOrderId);
+    if (byId) return byId;
+    return orders.find((o) => o.studentId === student.uid) || orders[0];
+  }, [orders, activeOrderId, student.uid]);
+
+  const selectedSlot = useMemo(() => {
+    return (
+      slots.find((s) => s.id === selectedSlotId) ||
+      slots.find((s) => !s.isClosed && s.maxCapacity - s.bookedCount > 0) ||
+      slots[0]
+    );
+  }, [slots, selectedSlotId]);
+
+  const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
+  const cartTotalWithFee =
+    cartCount > 0 ? cart.reduce((sum, i) => sum + i.price * i.quantity, 0) + 5 : 0;
+
+  const getEffectivePrice = (item: MenuItem) => {
+    const disc = item.surplusDiscountPercent || 0;
+    return disc > 0 ? Math.max(1, Math.round(item.price * (1 - disc / 100))) : item.price;
+  };
+
+  const handleAddToCart = (item: MenuItem) => {
+    if (item.stock <= 0) return;
+    const effectivePrice = getEffectivePrice(item);
+    setCart((prev) => {
+      const existing = prev.find((c) => c.menuItemId === item.id);
+      if (existing) {
+        if (existing.quantity >= item.stock) return prev;
+        return prev.map((c) =>
+          c.menuItemId === item.id ? { ...c, price: effectivePrice, quantity: c.quantity + 1 } : c
+        );
+      }
+      return [...prev, { menuItemId: item.id, name: item.name, price: effectivePrice, quantity: 1 }];
+    });
+  };
+
+  const handleUpdateCartQty = (menuItemId: string, delta: number) => {
+    const menuItem = menu.find((m) => m.id === menuItemId);
+    setCart((prev) =>
+      prev
+        .map((c) => {
+          if (c.menuItemId !== menuItemId) return c;
+          const nextQty = c.quantity + delta;
+          if (menuItem && nextQty > menuItem.stock) return c;
+          return { ...c, quantity: nextQty };
+        })
+        .filter((c) => c.quantity > 0)
+    );
+  };
+
+  const handlePay = async (method: PaymentMethod, provider: string) => {
+    if (!selectedSlot || cart.length === 0) return;
+    if (!isSignedIn || !isVerifiedUser) {
+      setAuthModalOpen(true);
+      return;
+    }
+
+    setIsPaying(true);
+    setPaymentError(null);
+    try {
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const discountAmount = redeemPoints && student.points >= 50 && subtotal > 10 ? 10 : 0;
+
+      // Step 1: Create server-side Razorpay order
+      const createRes = await fetch('/api/payments/razorpay/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: cart.map((c) => ({ name: c.name, price: c.price, quantity: c.quantity })),
+          discountAmount,
+          packagingFee: 5,
+        }),
+      });
+      const orderInit = (await createRes.json()) as {
+        mode?: 'razorpay-live' | 'razorpay-test' | 'sandbox-test';
+        keyId?: string | null;
+        razorpayOrderId?: string;
+        amountInPaise?: number;
+        error?: string;
+      };
+      if (!createRes.ok || !orderInit.razorpayOrderId) {
+        setPaymentError(orderInit.error || 'Could not initialize payment gateway.');
+        return;
+      }
+
+      // Step 2: Obtain Razorpay response (real Checkout modal if keyId configured, else Sandbox Test verification)
+      let verificationPayload: {
+        razorpay_order_id: string;
+        razorpay_payment_id?: string;
+        razorpay_signature?: string;
+        mode: 'razorpay-live' | 'razorpay-test' | 'sandbox-test';
+        method: PaymentMethod;
+        provider: string;
+      };
+
+      if (
+        (orderInit.mode === 'razorpay-test' || orderInit.mode === 'razorpay-live') &&
+        orderInit.keyId
+      ) {
+        if (!window.Razorpay) {
+          await new Promise<void>((resolve, reject) => {
+            const existingScript = document.querySelector<HTMLScriptElement>(
+              'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+            );
+            if (existingScript) {
+              existingScript.addEventListener('load', () => resolve(), { once: true });
+              existingScript.addEventListener(
+                'error',
+                () => reject(new Error('Failed to load Razorpay Checkout script.')),
+                { once: true }
+              );
+              setTimeout(() => {
+                if (window.Razorpay) resolve();
+                else reject(new Error('Razorpay Checkout script timed out.'));
+              }, 5000);
+              return;
+            }
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error('Failed to load Razorpay Checkout script.'));
+            document.head.appendChild(script);
+          });
+        }
+
+        verificationPayload = await new Promise((resolve, reject) => {
+          const rzp = new window.Razorpay!({
+            key: orderInit.keyId,
+            amount: orderInit.amountInPaise,
+            currency: 'INR',
+            name: 'PCCOER Smart Canteen',
+            description: `${selectedSlot.name} Pickup`,
+            order_id: orderInit.razorpayOrderId,
+            prefill: {
+              name: student.name,
+              email: student.email || '',
+              contact: student.phone || '',
+            },
+            theme: { color: '#14532D' },
+            handler: (resp: {
+              razorpay_order_id: string;
+              razorpay_payment_id: string;
+              razorpay_signature: string;
+            }) => {
+              resolve({
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_signature: resp.razorpay_signature,
+                mode: orderInit.mode === 'razorpay-live' ? 'razorpay-live' : 'razorpay-test',
+                method,
+                provider,
+              });
+            },
+            modal: {
+              ondismiss: () => reject(new Error('Payment window closed before completion.')),
+            },
+          });
+          rzp.open();
+        });
+      } else {
+        verificationPayload = {
+          razorpay_order_id: orderInit.razorpayOrderId,
+          mode: 'sandbox-test',
+          method,
+          provider,
+        };
+      }
+
+      // Step 3: Verify payment on backend before confirming order
+      const verifyRes = await fetch('/api/payments/razorpay/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(verificationPayload),
+      });
+      const verifyData = (await verifyRes.json()) as {
+        verified?: boolean;
+        transactionReference?: string;
+        razorpayOrderId?: string;
+        razorpayPaymentId?: string;
+        error?: string;
+      };
+      if (!verifyRes.ok || !verifyData.verified || !verifyData.transactionReference) {
+        setPaymentError(verifyData.error || 'Payment verification failed on server.');
+        return;
+      }
+
+      // Step 4: Atomically commit order, orderItems, payment, slot booking, stock & loyalty points to Firestore
+      const createdOrder = await placeOrderTransaction({
+        student,
+        cart,
+        slotId: selectedSlot.id,
+        paymentMethod: method,
+        paymentProvider: provider,
+        transactionReference: verifyData.transactionReference,
+        razorpayOrderId: verifyData.razorpayOrderId,
+        razorpayPaymentId: verifyData.razorpayPaymentId,
+        redeemPoints: discountAmount > 0,
+      });
+
+      setStudent((prev) => ({
+        ...prev,
+        points: Math.max(0, prev.points - (discountAmount > 0 ? 50 : 0) + (createdOrder.pointsEarned || 10)),
+      }));
+      setActiveOrderId(createdOrder.id);
+      setCart([]);
+      setRedeemPoints(false);
+      setStudentScreen('confirmation');
+    } catch (err) {
+      setPaymentError(
+        err instanceof Error ? err.message : 'Unable to complete payment verification.'
+      );
+    } finally {
+      setIsPaying(false);
+    }
+  };
+
+  const handleMarkNotificationsRead = async () => {
+    const unread = notifications.filter((n) => !n.read);
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    await Promise.all(unread.map((n) => markNotificationReadInFirestore(n.id)));
+  };
+
+  const handleUpdateOrderStatus = async (orderId: string, status: OrderStatus) => {
+    const target = orders.find((o) => o.docId === orderId || o.id === orderId);
+    if (!target) return;
+    await updateOrderStatusInFirestore(target, status);
+  };
+
+  const handleCancelOrder = async (order: Order) => {
+    await updateOrderStatusInFirestore(order, 'Cancelled');
+  };
+
+  const handleVerifyQR = async (code: string) => {
+    return verifyPickupQRInFirestore(code, orders);
+  };
+
+  const handleSubmitFeedback = async (payload: {
+    orderId: string;
+    foodQualityRating: number;
+    hygieneRating: number;
+    serviceRating: number;
+    comment: string;
+  }) => {
+    if (!student.uid) return;
+    await submitFeedbackInFirestore({
+      studentId: student.uid,
+      studentName: student.name,
+      ...payload,
+    });
+  };
+
+  const handleUpdateProfile = async (
+    updates: Partial<Pick<StudentProfile, 'name' | 'department' | 'academicYear' | 'rollNo' | 'phone'>>
+  ) => {
+    if (!student.uid) return;
+    await updateUserProfileInFirestore(student.uid, updates);
+    setStudent((prev) => ({ ...prev, ...updates }));
+  };
+
+  const handleSeedSampleData = async () => {
+    if (!student.uid) return;
+    await seedInitialFirestoreData(student.uid, student.name);
+  };
+
+  const renderMainView = () => {
+    if (mode === 'login') {
+      return (
+        <div className="min-h-screen bg-[#F7F9FC] flex flex-col">
+          <LoginHeader
+            activeRole={loginRoleTab}
+            onSelectRole={(role) => openLoginPortal(role)}
+            onBackToCanteen={closeLoginPortal}
+          />
+          {loginRoleTab === 'staff' ? (
+            <StaffLogin
+              onSuccess={() => {
+                setMode('admin');
+                window.location.hash = '#staff-dashboard';
+              }}
+              onSwitchToStudent={() => openLoginPortal('student')}
+            />
+          ) : (
+            <StudentLogin
+              appSettings={appSettings}
+              onSuccess={() => {
+                closeLoginPortal();
+                setStudentScreen('home');
+              }}
+              onSwitchToStaff={() => openLoginPortal('staff')}
+            />
+          )}
+        </div>
+      );
+    }
+
+    if (mode === 'admin' && (student.role === 'staff' || student.role === 'admin')) {
+      return (
+        <StaffDashboard
+          state={combinedState}
+          userRole={student.role}
+          onUpdateOrderStatus={handleUpdateOrderStatus}
+          onVerifyQR={handleVerifyQR}
+          onCreateMenuItem={createFoodItemInFirestore}
+          onUpdateMenuItem={updateFoodItemInFirestore}
+          onDeleteMenuItem={deleteFoodItemInFirestore}
+          onCreateSlot={createTimeSlotInFirestore}
+          onToggleSlot={async (id, isClosed) => {
+            const slot = slots.find((s) => s.id === id);
+            if (slot) await toggleTimeSlotInFirestore(slot, isClosed);
+          }}
+          onToggleHygieneItem={(id, checked) =>
+            toggleHygieneLogInFirestore(id, checked, student.uid, student.name)
+          }
+          onSubmitHygieneReport={async (payload) => {
+            if (!student.uid) return;
+            await createHygieneIssueInFirestore({
+              staffId: student.uid,
+              staffName: student.name,
+              ...payload,
+            });
+          }}
+          onToggleHygieneReportResolved={async (id) => {
+            const rep = hygieneReports.find((r) => r.id === id);
+            if (rep) await toggleHygieneIssueResolvedInFirestore(id, !rep.resolved);
+          }}
+          onToggleKitchenOnline={(online) =>
+            updateAppSettingsInFirestore({ kitchenOnline: online })
+          }
+          onUploadFoodImage={uploadFoodImage}
+          onSeedSampleData={handleSeedSampleData}
+          onUpdateAppSettings={updateAppSettingsInFirestore}
+          onAddStaffMember={addStaffMemberInFirestore}
+          onToggleStaffActive={toggleStaffActiveInFirestore}
+          onDeleteStaffMember={deleteStaffMemberInFirestore}
+          onBackToStudent={() => setMode('student')}
+        />
+      );
+    }
+
+    switch (studentScreen) {
+      case 'slots':
+        return (
+          <SelectPickupTimeView
+            student={student}
+            notifications={notifications}
+            slots={slots}
+            selectedSlotId={selectedSlot?.id || 'slot-morning'}
+            onSelectSlot={setSelectedSlotId}
+            onBack={() => setStudentScreen('home')}
+            onContinue={() => {
+              setPaymentError(null);
+              setStudentScreen('checkout');
+            }}
+            onNavigate={setStudentScreen}
+            onMarkNotificationsRead={handleMarkNotificationsRead}
+            onOpenAdmin={handleOpenAdmin}
+            isSignedIn={isSignedIn}
+            onOpenAuth={handleOpenStudentAuth}
+            onSignOut={handleSignOut}
+          />
+        );
+
+      case 'checkout':
+        return (
+          <PaymentCheckoutView
+            student={student}
+            notifications={notifications}
+            cart={cart}
+            selectedSlot={selectedSlot}
+            isSubmitting={isPaying}
+            serverError={paymentError}
+            onUpdateCartQty={handleUpdateCartQty}
+            onChangeSlot={() => setStudentScreen('slots')}
+            onBack={() => setStudentScreen('slots')}
+            onPay={handlePay}
+            onNavigate={setStudentScreen}
+            onMarkNotificationsRead={handleMarkNotificationsRead}
+            onOpenAdmin={handleOpenAdmin}
+            isSignedIn={isSignedIn}
+            isVerifiedUser={isVerifiedUser}
+            isCatalogSeeded={isCatalogSeeded}
+            kitchenOnline={kitchenOnline}
+            redeemPoints={redeemPoints}
+            onToggleRedeemPoints={setRedeemPoints}
+            onOpenAuth={handleOpenStudentAuth}
+            onSignOut={handleSignOut}
+            razorpayMode={razorpayMode}
+          />
+        );
+
+      case 'confirmation':
+        return activeOrder ? (
+          <OrderConfirmationView
+            student={student}
+            notifications={notifications}
+            order={activeOrder}
+            onTrackLive={() => setStudentScreen('tracking')}
+            onGoHome={() => setStudentScreen('home')}
+            onNavigate={setStudentScreen}
+            onMarkNotificationsRead={handleMarkNotificationsRead}
+            onOpenAdmin={handleOpenAdmin}
+          />
+        ) : (
+          <StudentOrdersView
+            student={student}
+            notifications={notifications}
+            orders={orders}
+            feedbackList={feedbackList}
+            cartCount={cartCount}
+            cartTotal={cartTotalWithFee}
+            onTrackOrder={(orderId) => {
+              setActiveOrderId(orderId);
+              setStudentScreen('tracking');
+            }}
+            onShowQR={(orderId) => {
+              setActiveOrderId(orderId);
+              setStudentScreen('confirmation');
+            }}
+            onNavigate={setStudentScreen}
+            onMarkNotificationsRead={handleMarkNotificationsRead}
+            onOpenAdmin={handleOpenAdmin}
+            onCancelOrder={handleCancelOrder}
+            onSubmitFeedback={handleSubmitFeedback}
+            isSignedIn={isSignedIn}
+            onOpenAuth={handleOpenStudentAuth}
+            onSignOut={handleSignOut}
+          />
+        );
+
+      case 'tracking':
+        return (
+          <OrderTrackingView
+            student={student}
+            notifications={notifications}
+            order={activeOrder}
+            onShowQR={() => setStudentScreen('confirmation')}
+            onBack={() => setStudentScreen('home')}
+            onNavigate={setStudentScreen}
+            onMarkNotificationsRead={handleMarkNotificationsRead}
+            onOpenAdmin={handleOpenAdmin}
+            onCancelOrder={handleCancelOrder}
+            isSignedIn={isSignedIn}
+            onOpenAuth={handleOpenStudentAuth}
+            onSignOut={handleSignOut}
+          />
+        );
+
+      case 'orders':
+        return (
+          <StudentOrdersView
+            student={student}
+            notifications={notifications}
+            orders={orders}
+            feedbackList={feedbackList}
+            cartCount={cartCount}
+            cartTotal={cartTotalWithFee}
+            onTrackOrder={(orderId) => {
+              setActiveOrderId(orderId);
+              setStudentScreen('tracking');
+            }}
+            onShowQR={(orderId) => {
+              setActiveOrderId(orderId);
+              setStudentScreen('confirmation');
+            }}
+            onNavigate={setStudentScreen}
+            onMarkNotificationsRead={handleMarkNotificationsRead}
+            onOpenAdmin={handleOpenAdmin}
+            onCancelOrder={handleCancelOrder}
+            onSubmitFeedback={handleSubmitFeedback}
+            isSignedIn={isSignedIn}
+            onOpenAuth={handleOpenStudentAuth}
+            onSignOut={handleSignOut}
+          />
+        );
+
+      case 'profile':
+        return (
+          <StudentProfileView
+            student={student}
+            notifications={notifications}
+            orderCount={orders.length}
+            cartCount={cartCount}
+            cartTotal={cartTotalWithFee}
+            isSignedIn={isSignedIn}
+            emailVerified={Boolean(fbUser?.emailVerified)}
+            onNavigate={setStudentScreen}
+            onMarkNotificationsRead={handleMarkNotificationsRead}
+            onOpenAdmin={handleOpenAdmin}
+            onOpenAuth={handleOpenStudentAuth}
+            onOpenStaffLogin={() => openLoginPortal('staff')}
+            onSignOut={handleSignOut}
+            onUpdateProfile={handleUpdateProfile}
+          />
+        );
+
+      case 'home':
+      default:
+        return (
+          <StudentDashboard
+            student={student}
+            menu={menu}
+            slots={slots}
+            activeOrder={
+              orders.find((o) => o.status !== 'Collected' && o.status !== 'Cancelled') ||
+              activeOrder
+            }
+            notifications={notifications}
+            cart={cart}
+            onAddToCart={handleAddToCart}
+            onUpdateCartQty={handleUpdateCartQty}
+            onNavigate={setStudentScreen}
+            onTrackOrder={(orderId) => {
+              setActiveOrderId(orderId);
+              setStudentScreen('tracking');
+            }}
+            onMarkNotificationsRead={handleMarkNotificationsRead}
+            onOpenAdmin={handleOpenAdmin}
+            isSignedIn={isSignedIn}
+            emailVerified={Boolean(fbUser?.emailVerified || fbUser?.phoneNumber)}
+            isCatalogSeeded={isCatalogSeeded}
+            kitchenOnline={kitchenOnline}
+            onSeedCatalog={handleSeedSampleData}
+            onOpenAuth={handleOpenStudentAuth}
+            onOpenStaffLogin={() => openLoginPortal('staff')}
+            onSignOut={handleSignOut}
+          />
+        );
+    }
+  };
+
+  return (
+    <>
+      {runtimeError && (
+        <div className="bg-danger-soft text-on-danger-soft px-4 py-2 text-[12px] font-body flex items-center justify-between gap-3 border-b border-danger/20">
+          <span>{runtimeError}</span>
+          <button
+            type="button"
+            onClick={() => setRuntimeError(null)}
+            className="font-label font-semibold underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      {renderMainView()}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        fbUser={fbUser}
+        appSettings={appSettings}
+        onRefreshUser={handleRefreshUser}
+      />
+    </>
+  );
+}

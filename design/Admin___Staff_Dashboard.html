@@ -1,0 +1,550 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin &amp; Staff Dashboard — PCCOER Smart Canteen</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="19e496f893270130===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#EA580C',
+        'accent-soft': '#FFF3EB',
+        'on-accent': '#212121',
+        'success': '#15803D',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#14532D',
+        'warning': '#B45309',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#78350F',
+        'danger': '#B91C1C',
+        'danger-soft': '#FEE2E2',
+        'on-danger-soft': '#7F1D1D',
+        'light-primary': '#14532D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCFCE7',
+        'light-on-primary-container': '#052E16',
+        'light-secondary': '#A73A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE7',
+        'light-on-secondary-container': '#5A1C00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#191C19',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E1E5DF',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F8F5',
+        'light-surface-container': '#EFF2EC',
+        'light-surface-container-high': '#E7EBE3',
+        'light-surface-container-highest': '#DEE3DA',
+        'light-on-surface': '#191C19',
+        'light-surface-variant': '#DCE5DA',
+        'light-on-surface-variant': '#404941',
+        'light-outline': '#717970',
+        'light-outline-variant': '#C9D1C7',
+        'light-inverse-surface': '#2E312D',
+        'light-inverse-on-surface': '#EFF2EB',
+        'light-inverse-primary': '#96D5A3',
+        'dark-primary': '#96D5A3',
+        'dark-on-primary': '#00391A',
+        'dark-primary-container': '#14532D',
+        'dark-on-primary-container': '#C3FFCE',
+        'dark-secondary': '#FFB599',
+        'dark-on-secondary': '#5A1C00',
+        'dark-secondary-container': '#7F2B00',
+        'dark-on-secondary-container': '#FFDBCE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111411',
+        'dark-on-background': '#E1E3DD',
+        'dark-surface': '#111411',
+        'dark-surface-dim': '#111411',
+        'dark-surface-bright': '#373A36',
+        'dark-surface-container-lowest': '#0C0F0C',
+        'dark-surface-container-low': '#191C19',
+        'dark-surface-container': '#1D201D',
+        'dark-surface-container-high': '#272B27',
+        'dark-surface-container-highest': '#323632',
+        'dark-on-surface': '#E1E3DD',
+        'dark-surface-variant': '#404941',
+        'dark-on-surface-variant': '#C0C9BE',
+        'dark-outline': '#8A9389',
+        'dark-outline-variant': '#404941',
+        'dark-inverse-surface': '#E1E3DD',
+        'dark-inverse-on-surface': '#2E312D',
+        'dark-inverse-primary': '#2E6A41',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex">
+
+    <!-- Left Navigation Rail -->
+    <aside class="w-60 shrink-0 min-h-screen bg-light-surface border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+          </div>
+          <div>
+            <span class="block font-headline text-title-sm text-light-primary" data-design-text-token="title-sm">PCCOER Canteen</span>
+            <span class="block font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Admin &amp; Staff Portal</span>
+          </div>
+        </div>
+
+        <nav aria-label="Dashboard sections" class="flex flex-col gap-gutter-xs">
+          <button type="button" onclick="switchTab(&#39;overview&#39;, this)" class="nav-tab flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md text-left">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Admin Overview</span>
+          </button>
+          <button type="button" onclick="switchTab(&#39;menu&#39;, this)" class="nav-tab flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-md text-left">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restaurant_menu</span>
+            <span data-design-text-token="label-md">Menu &amp; Stock</span>
+          </button>
+          <button type="button" onclick="switchTab(&#39;slots&#39;, this)" class="nav-tab flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-md text-left">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-md">Time Slots</span>
+          </button>
+          <button type="button" onclick="switchTab(&#39;staff&#39;, this)" class="nav-tab flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-md text-left">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
+            <span data-design-text-token="label-md">Staff Queue &amp; QR</span>
+          </button>
+          <button type="button" onclick="switchTab(&#39;hygiene&#39;, this)" class="nav-tab flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-md text-left">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">clean_hands</span>
+            <span data-design-text-token="label-md">Hygiene &amp; Safety</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md">
+        <span class="block font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">PCCOER Ravet Campus</span>
+        <span class="block font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Shift: Morning (08:00 – 16:00)</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-10 bg-light-surface border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div>
+          <h1 id="pageTitle" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Admin &amp; Staff Operations</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Tuesday, 1 Dec 2026 · Live Canteen Telemetry</p>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Kitchen Online</span>
+          <button type="button" onclick="switchTab(&#39;staff&#39;, document.querySelectorAll(&#39;.nav-tab&#39;)[3])" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
+            <span data-design-text-token="label-md">Scan Pickup QR</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-xl">
+
+        <!-- TAB 1: ADMIN OVERVIEW -->
+        <section id="tab-overview" class="tab-panel flex flex-col gap-gutter-xl">
+          <!-- 5 KPI Cards -->
+          <div class="grid grid-cols-5 gap-gutter-lg">
+            <article class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Total Orders Today</span>
+              <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">148</span>
+              <span class="font-body text-body-sm text-success" data-design-text-token="body-sm">+12% vs yesterday</span>
+            </article>
+            <article class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Total Sales Today</span>
+              <span class="font-headline text-headline-lg text-light-primary tabular-nums" data-design-text-token="headline-lg">₹9,420</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">UPI 86% · Card 14%</span>
+            </article>
+            <article class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Pending Orders</span>
+              <span class="font-headline text-headline-lg text-light-secondary tabular-nums" data-design-text-token="headline-lg">14</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Morning Break queue</span>
+            </article>
+            <article class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Completed Orders</span>
+              <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">129</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Avg pickup 2.8 mins</span>
+            </article>
+            <article class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cancelled Orders</span>
+              <span class="font-headline text-headline-lg text-danger tabular-nums" data-design-text-token="headline-lg">5</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">3.3% cancellation</span>
+            </article>
+          </div>
+
+          <!-- Middle Row: Popular Items + Slot Booking Stats + Low Stock Alerts -->
+          <div class="grid grid-cols-12 gap-gutter-lg">
+            <!-- Today's Booking Statistics -->
+            <div class="col-span-5 rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Today&#39;s Booking Statistics</h2>
+              <div class="flex flex-col gap-gutter-md">
+                <div>
+                  <div class="flex justify-between text-body-sm mb-1">
+                    <span class="font-title text-title-sm" data-design-text-token="title-sm">Morning Break (10:30 – 10:45)</span>
+                    <span class="tabular-nums text-light-on-surface-variant" data-design-text-token="body-sm">16 / 40 booked</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+                    <div class="h-full bg-light-primary rounded-full" style="width: 40%;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-body-sm mb-1">
+                    <span class="font-title text-title-sm" data-design-text-token="title-sm">Lunch Break (1:00 – 1:30)</span>
+                    <span class="tabular-nums text-light-secondary" data-design-text-token="body-sm">54 / 60 booked</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+                    <div class="h-full bg-accent rounded-full" style="width: 90%;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-body-sm mb-1">
+                    <span class="font-title text-title-sm" data-design-text-token="title-sm">Evening Break (3:30 – 3:45)</span>
+                    <span class="tabular-nums text-danger" data-design-text-token="body-sm">35 / 35 booked</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+                    <div class="h-full bg-danger rounded-full" style="width: 100%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Popular Food Items -->
+            <div class="col-span-4 rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Popular Food Items</h2>
+              <ul class="divide-y divide-light-outline-variant">
+                <li class="py-gutter-sm flex items-center justify-between">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Vada Pav</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">68 sold · ₹1,360</span>
+                </li>
+                <li class="py-gutter-sm flex items-center justify-between">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Cutting Chai</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">54 sold · ₹810</span>
+                </li>
+                <li class="py-gutter-sm flex items-center justify-between">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Veg Thali</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">29 sold · ₹2,465</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Low-Stock Alerts -->
+            <div class="col-span-3 rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Low-Stock Alerts</h2>
+              <ul class="flex flex-col gap-gutter-sm">
+                <li class="p-gutter-sm rounded-DEFAULT bg-danger-soft text-on-danger-soft flex items-center justify-between">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Punjabi Samosa</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Sold out</span>
+                </li>
+                <li class="p-gutter-sm rounded-DEFAULT bg-accent-soft text-light-secondary flex items-center justify-between">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Veg Sandwich</span>
+                  <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4 left</span>
+                </li>
+                <li class="p-gutter-sm rounded-DEFAULT bg-accent-soft text-light-secondary flex items-center justify-between">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Veg Thali</span>
+                  <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">5 left</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Incoming Orders Table -->
+          <div class="rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden">
+            <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Live Order Management</h2>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Showing active Morning Break orders</span>
+            </div>
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Order ID</span></th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Student</span></th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Items</span></th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Slot</span></th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Amount</span></th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Status</span></th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Action</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr>
+                    <td class="px-gutter-lg py-gutter-md font-mono text-mono-md tabular-nums"><span data-design-text-token="mono-md">#PCC-4089</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md"><span data-design-text-token="body-md">Aarav Kulkarni</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md"><span data-design-text-token="body-md">2× Vada Pav, 1× Sandwich, 1× Chai</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-mono text-mono-md tabular-nums"><span data-design-text-token="mono-md">10:30 AM</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums"><span data-design-text-token="body-md">₹105</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-accent-soft text-light-secondary font-label text-label-sm" data-design-text-token="label-sm">Preparing</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><button type="button" class="px-gutter-md py-1 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-sm">Mark Ready</button></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-lg py-gutter-md font-mono text-mono-md tabular-nums"><span data-design-text-token="mono-md">#PCC-4088</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md"><span data-design-text-token="body-md">Sneha Patil</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md"><span data-design-text-token="body-md">1× Kanda Poha, 1× Cold Coffee</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-mono text-mono-md tabular-nums"><span data-design-text-token="mono-md">10:30 AM</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums"><span data-design-text-token="body-md">₹65</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Ready</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><button type="button" class="px-gutter-md py-1 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-low text-light-primary font-label text-label-sm">Mark Collected</button></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-lg py-gutter-md font-mono text-mono-md tabular-nums"><span data-design-text-token="mono-md">#PCC-4087</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md"><span data-design-text-token="body-md">Rohan Deshmukh</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md"><span data-design-text-token="body-md">1× Veg Thali</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-mono text-mono-md tabular-nums"><span data-design-text-token="mono-md">1:00 PM</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums"><span data-design-text-token="body-md">₹85</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Verified</span></td>
+                    <td class="px-gutter-lg py-gutter-md"><button type="button" class="px-gutter-md py-1 rounded-DEFAULT bg-light-surface-container text-light-primary font-label text-label-sm">Start Prep</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MENU & STOCK MANAGEMENT -->
+        <section id="tab-menu" class="tab-panel hidden flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Menu &amp; Inventory Management</h2>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md">Add Food Item</span>
+            </button>
+          </div>
+          <div class="rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Item</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Category</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Price</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Available Qty</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Status</th>
+                  <th class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="px-gutter-lg py-gutter-md font-title text-title-sm">Vada Pav</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Snacks</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums">₹20</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums">42</td>
+                  <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Available</span></td>
+                  <td class="px-gutter-lg py-gutter-md flex gap-gutter-sm">
+                    <button type="button" class="font-label text-label-sm text-light-primary">Edit</button>
+                    <button type="button" class="font-label text-label-sm text-danger">Delete</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-lg py-gutter-md font-title text-title-sm">Punjabi Samosa</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md">Snacks</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums">₹20</td>
+                  <td class="px-gutter-lg py-gutter-md font-body text-body-md tabular-nums">0</td>
+                  <td class="px-gutter-lg py-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-danger-soft text-on-danger-soft font-label text-label-sm">Sold out</span></td>
+                  <td class="px-gutter-lg py-gutter-md flex gap-gutter-sm">
+                    <button type="button" class="font-label text-label-sm text-light-primary">Restock</button>
+                    <button type="button" class="font-label text-label-sm text-danger">Delete</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: TIME SLOT MANAGEMENT -->
+        <section id="tab-slots" class="tab-panel hidden flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Break Time-Slot Configuration</h2>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md">Create Time Slot</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-lg">
+            <article class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="font-headline text-headline-sm">Morning Break</h3>
+                  <p class="font-mono text-mono-md text-light-primary">10:30 AM – 10:45 AM</p>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Open</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">Capacity: 40 · Remaining: 24</p>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-DEFAULT border border-light-outline-variant font-label text-label-sm">Close Bookings</button>
+            </article>
+            <article class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="font-headline text-headline-sm">Lunch Break</h3>
+                  <p class="font-mono text-mono-md text-light-primary">1:00 PM – 1:30 PM</p>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-accent-soft text-light-secondary font-label text-label-sm">Almost Full</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">Capacity: 60 · Remaining: 6</p>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-DEFAULT border border-light-outline-variant font-label text-label-sm">Close Bookings</button>
+            </article>
+            <article class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="font-headline text-headline-sm">Evening Break</h3>
+                  <p class="font-mono text-mono-md text-light-on-surface-variant">3:30 PM – 3:45 PM</p>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-danger-soft text-on-danger-soft font-label text-label-sm">Closed</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">Capacity: 35 · Remaining: 0</p>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-sm">Reopen Slot</button>
+            </article>
+          </div>
+        </section>
+
+        <!-- TAB 4: STAFF QUEUE & QR SCANNER -->
+        <section id="tab-staff" class="tab-panel hidden grid grid-cols-12 gap-gutter-lg">
+          <div class="col-span-7 rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-sm" data-design-text-token="headline-sm">Staff Preparation Queue</h2>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="p-gutter-md rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between">
+                <div>
+                  <span class="font-mono text-mono-md font-semibold">#PCC-4089</span>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">2× Vada Pav, 1× Grilled Veg Sandwich, 1× Chai</p>
+                </div>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-sm">Mark Ready</button>
+              </div>
+              <div class="p-gutter-md rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between">
+                <div>
+                  <span class="font-mono text-mono-md font-semibold">#PCC-4088</span>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">1× Kanda Poha, 1× Cold Coffee</p>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Ready at Counter 2</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-span-5 rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col items-center text-center gap-gutter-md">
+            <div class="w-14 h-14 rounded-full bg-light-surface-container text-light-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[28px]" aria-hidden="true">qr_code_scanner</span>
+            </div>
+            <h3 class="font-headline text-headline-sm">Pickup QR Verification</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Scan student&#39;s order QR to verify payment &amp; mark order collected.</p>
+            <button type="button" class="w-full py-gutter-md rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">Activate Counter Scanner</button>
+          </div>
+        </section>
+
+        <!-- TAB 5: HYGIENE & SAFETY -->
+        <section id="tab-hygiene" class="tab-panel hidden grid grid-cols-12 gap-gutter-lg">
+          <div class="col-span-8 rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-sm">Daily Hygiene &amp; Cleanliness Checklist</h2>
+            <label class="flex items-center justify-between p-gutter-sm rounded-DEFAULT bg-light-surface-container-low">
+              <span class="font-body text-body-md">Serving counters &amp; trays sanitized (10:00 AM)</span>
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+            </label>
+            <label class="flex items-center justify-between p-gutter-sm rounded-DEFAULT bg-light-surface-container-low">
+              <span class="font-body text-body-md">Kitchen staff gloves, hairnets &amp; aprons verified</span>
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+            </label>
+            <label class="flex items-center justify-between p-gutter-sm rounded-DEFAULT bg-light-surface-container-low">
+              <span class="font-body text-body-md">Utensil hot-water sterilization completed</span>
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+            </label>
+          </div>
+          <div class="col-span-4 rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <h3 class="font-headline text-headline-sm">Cold Storage &amp; Logs</h3>
+            <div class="p-gutter-md rounded-DEFAULT bg-success-soft text-on-success-soft">
+              <span class="block font-label text-label-sm">Refrigerator Temp</span>
+              <span class="font-headline text-headline-md tabular-nums">3.8°C · Optimal</span>
+            </div>
+            <button type="button" class="w-full py-gutter-sm rounded-DEFAULT border border-light-outline-variant font-label text-label-md text-light-on-surface">Report Hygiene Issue</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    function switchTab(panelId, btn) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById('tab-' + panelId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.className = 'nav-tab flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-md text-left';
+      });
+      if (btn) {
+        btn.className = 'nav-tab flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md text-left';
+      }
+    }
+  </script>
+
+
+</body></html>

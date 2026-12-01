@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "1072187477145",
+    "firebase_url": "https://tiffi-go-default-rtdb.firebaseio.com",
+    "project_id": "tiffi-go",
+    "storage_bucket": "tiffi-go.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1072187477145:android:00cdc235262c7b97e3fc08",
+        "android_client_info": {
+          "package_name": "com.pccoer.smartcanteen"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1072187477145-ok96v1kmd198q9bnunsh861trnjs60m9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBiSG3WKlKqHYa49tU9pslDOh_PbkDOPvo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1072187477145-ok96v1kmd198q9bnunsh861trnjs60m9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

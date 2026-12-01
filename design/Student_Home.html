@@ -1,0 +1,508 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Home — PCCOER Smart Canteen</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="19e496f893270130===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#EA580C',
+        'accent-soft': '#FFF3EB',
+        'on-accent': '#212121',
+        'success': '#15803D',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#14532D',
+        'warning': '#B45309',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#78350F',
+        'danger': '#B91C1C',
+        'danger-soft': '#FEE2E2',
+        'on-danger-soft': '#7F1D1D',
+        'light-primary': '#14532D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCFCE7',
+        'light-on-primary-container': '#052E16',
+        'light-secondary': '#A73A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE7',
+        'light-on-secondary-container': '#5A1C00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#191C19',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E1E5DF',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F8F5',
+        'light-surface-container': '#EFF2EC',
+        'light-surface-container-high': '#E7EBE3',
+        'light-surface-container-highest': '#DEE3DA',
+        'light-on-surface': '#191C19',
+        'light-surface-variant': '#DCE5DA',
+        'light-on-surface-variant': '#404941',
+        'light-outline': '#717970',
+        'light-outline-variant': '#C9D1C7',
+        'light-inverse-surface': '#2E312D',
+        'light-inverse-on-surface': '#EFF2EB',
+        'light-inverse-primary': '#96D5A3',
+        'dark-primary': '#96D5A3',
+        'dark-on-primary': '#00391A',
+        'dark-primary-container': '#14532D',
+        'dark-on-primary-container': '#C3FFCE',
+        'dark-secondary': '#FFB599',
+        'dark-on-secondary': '#5A1C00',
+        'dark-secondary-container': '#7F2B00',
+        'dark-on-secondary-container': '#FFDBCE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111411',
+        'dark-on-background': '#E1E3DD',
+        'dark-surface': '#111411',
+        'dark-surface-dim': '#111411',
+        'dark-surface-bright': '#373A36',
+        'dark-surface-container-lowest': '#0C0F0C',
+        'dark-surface-container-low': '#191C19',
+        'dark-surface-container': '#1D201D',
+        'dark-surface-container-high': '#272B27',
+        'dark-surface-container-highest': '#323632',
+        'dark-on-surface': '#E1E3DD',
+        'dark-surface-variant': '#404941',
+        'dark-on-surface-variant': '#C0C9BE',
+        'dark-outline': '#8A9389',
+        'dark-outline-variant': '#404941',
+        'dark-inverse-surface': '#E1E3DD',
+        'dark-inverse-on-surface': '#2E312D',
+        'dark-inverse-primary': '#2E6A41',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-surface">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-light-primary flex items-center justify-center text-light-on-primary shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-sm text-light-primary leading-tight" data-design-text-token="title-sm">PCCOER Smart Canteen</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Order Smart. Skip the Queue.</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+        </button>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA98wdn2WTBOj2MciW3tS0QKqGgQ20VwOAP_IlER3uS1nqUSqkt4E0gnVGqDVbhDZ3S8z_UdIBn5mbZh893P4zN0FJzHAfwvU3VYHjkzPIx1cJUSAZ3ZSWcahKls9paHokEMn4bdokMKAvQn1CRP2zBLEwQt-u5rm7wjt0KbTzt2hVUBYf92SOLjVEyql8wZ6hc-YCM9BiglEN88Wk7tDmgwsvkzioLP0eOUPWuTU25nfje7JD6SU8" alt="Aarav Kulkarni" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant" data-stitch-original-src="dc3d3a2a86c897eb===../../images/student_avatar.jpg">
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Greeting & Search -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Hello, Student!</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Aarav Kulkarni · SE Comp · Ravet Campus</p>
+          </div>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-soft text-on-success-soft font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">stars</span>
+            <span>140 pts</span>
+          </span>
+        </div>
+
+        <label class="relative block">
+          <span class="sr-only">Search your favourite food</span>
+          <span class="material-symbols-outlined text-[20px] text-light-outline absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input id="menuSearch" type="search" placeholder="Search your favourite food..." class="w-full pl-10 pr-4 py-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-0">
+        </label>
+      </section>
+
+      <!-- Next Available Pickup Slot + Current Order Tracking -->
+      <section class="grid grid-cols-1 gap-gutter-md">
+        <div class="rounded-lg bg-light-primary text-light-on-primary p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm opacity-90" data-design-text-token="label-sm">Next Available Pickup Slot</span>
+            <span class="font-headline text-headline-sm" data-design-text-token="headline-sm">Morning Break · 10:30 – 10:45 AM</span>
+            <span class="font-body text-body-sm opacity-90 tabular-nums" data-design-text-token="body-sm">24 of 40 slots open · Est. wait 3 mins</span>
+          </div>
+          <a href="../pickup-slot/SelectPickupTime.html" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface text-light-primary font-label text-label-md hover:opacity-95">
+            <span data-design-text-token="label-md">Book Slot</span>
+          </a>
+        </div>
+
+        <!-- Current Order Tracking Card -->
+        <a href="../order-tracking/OrderTracking.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md hover:border-light-primary transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-accent-soft text-light-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">skillet</span>
+            </div>
+            <div class="flex flex-col">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-title text-title-sm text-light-on-surface tabular-nums" data-design-text-token="title-sm">Order #PCC-4089</span>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-accent-soft text-light-secondary font-label text-label-sm" data-design-text-token="label-sm">Preparing</span>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Ready in ~4 mins · Counter 2</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">chevron_right</span>
+        </a>
+      </section>
+
+      <!-- Today's Special -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Today&#39;s Special</h2>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-accent-soft text-light-secondary font-label text-label-sm" data-design-text-token="label-sm">Chef&#39;s Fresh Batch</span>
+        </div>
+
+        <article class="rounded-lg bg-light-surface border border-light-outline-variant overflow-hidden grid grid-cols-12 items-stretch">
+          <div class="col-span-5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCv-De7n_dNYApi2FqlVgV-PY4dIXY6Y22g4xRGfgRmERlIB-zYxfBa9T597V-21FXbJhkGIOUEBoKfjxqcLBUqVhin2umJZyiAMUEpFTxqKC7n-HaQrlBd6SxXWnm3czdefzR465ftRESuaVl1cTl3Mr6nPiEFj68gmqfFOZ6XC_2UoaWtv8eSwVMchxBTGcdfv5s5lOgPN1Jo4K_zmZnv35CoNJet1Mwq_AKAVXq1Nh8e" alt="Pune Special Misal Pav" class="w-full h-36 object-cover" data-stitch-original-src="bca28de5fff864f7===../../images/misal_pav.jpg">
+          </div>
+          <div class="col-span-7 p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div>
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Pune Misal Pav</h3>
+                <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Available</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1" data-design-text-token="body-sm">Spicy sprouted usal, farsan &amp; 2 pav</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">₹60</span>
+              <button type="button" onclick="addToCart(&#39;Pune Misal Pav&#39;, 60)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-md">Add</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Food Categories -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Categories</h2>
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-1">
+          <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" onclick="filterCategory(&#39;All&#39;, this)" class="cat-chip shrink-0 inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-md">
+            <span data-design-text-token="label-md">All</span>
+          </button>
+          <button type="button" onclick="filterCategory(&#39;Breakfast&#39;, this)" class="cat-chip shrink-0 inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Breakfast</span>
+          </button>
+          <button type="button" onclick="filterCategory(&#39;Snacks&#39;, this)" class="cat-chip shrink-0 inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Snacks</span>
+          </button>
+          <button type="button" onclick="filterCategory(&#39;Meals&#39;, this)" class="cat-chip shrink-0 inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Meals</span>
+          </button>
+          <button type="button" onclick="filterCategory(&#39;Beverages&#39;, this)" class="cat-chip shrink-0 inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Beverages</span>
+          </button>
+          <button type="button" onclick="filterCategory(&#39;Fast Food&#39;, this)" class="cat-chip shrink-0 inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Fast Food</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Popular Food Items -->
+      <section class="flex flex-col gap-gutter-md pb-6">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Popular Campus Picks</h2>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Live canteen stock</span>
+        </div>
+
+        <div id="foodList" class="grid grid-cols-1 gap-gutter-md">
+
+          <!-- Vada Pav -->
+          <article data-category="Snacks" class="food-card rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDKAiioCYQREBvQ4TkYm7uSPWCjaK_fVRr2BepcQC1on9u1bySY71rwTMzaIx4iTbdnTidpKUb7vcoAez0ChJ1TQGHpLFJFeRAL7RHxUNMOopxx4D2AaPg4aloGsfnqvwj9O6Ceb9Di5N8UqMYNKHs995se98yOHYPqrthbnwPFJXnIBcFD5T3aRE2wschzGrINL7QruVXHxG3NdGXqV7iDBlLcbuBJ0s3O7hpOujBEkaU" alt="Mumbai Vada Pav" class="w-20 h-20 rounded-md object-cover shrink-0" data-stitch-original-src="4213e9ef0f54ddd3===../../images/vada_pav.jpg">
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <div class="flex items-start justify-between gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Vada Pav</h3>
+                <span class="shrink-0 px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Available</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Snacks · Freshly fried at 10:15 AM</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">₹20</span>
+                <button type="button" onclick="addToCart(&#39;Vada Pav&#39;, 20)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Add</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Samosa (Sold out + Smart Alternative) -->
+          <article data-category="Snacks" class="food-card rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBqK-cq7bqClpR7KISrQvQu4zNup5lvtwraWnYy7y1nAxMoJo7v8vNwl-G5DzS2fYukAM5F2pwa7uzmNKjMqmw51BeBF6XVdz7gsOdUH6e248AHRYLhuC13cCHo2H7NwWMbBMtMwpFIgynV4DWKBKA_wtWLyw4nJlwf3mdZMygkVYoPwqtw3Jvyg9jsnAm8KsezjFumUgFguhXrDVc-cB-LVRn2LjS1M0iDIr0E0kdr" alt="Punjabi Samosa" class="w-20 h-20 rounded-md object-cover shrink-0 opacity-70" data-stitch-original-src="fa28d897c1e9e971===../../images/samosa.jpg">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-start justify-between gap-gutter-xs">
+                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Punjabi Samosa</h3>
+                  <span class="shrink-0 px-gutter-sm py-0.5 rounded-full bg-danger-soft text-on-danger-soft font-label text-label-sm" data-design-text-token="label-sm">Sold out</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Snacks · Next batch at 1:00 PM</p>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="font-title text-title-md text-light-on-surface-variant tabular-nums" data-design-text-token="title-md">₹20</span>
+                  <button type="button" disabled class="inline-flex items-center px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-surface-container-high text-light-on-surface-variant font-label text-label-md cursor-not-allowed">
+                    <span data-design-text-token="label-md">Sold Out</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-DEFAULT bg-light-surface border border-light-outline-variant px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Available instead: <strong class="text-light-on-surface">Vada Pav (₹20)</strong></span>
+              <button type="button" onclick="addToCart(&#39;Vada Pav&#39;, 20)" class="font-label text-label-sm text-light-primary">
+                <span data-design-text-token="label-sm">Add Vada Pav</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Grilled Veg Sandwich -->
+          <article data-category="Fast Food" class="food-card rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAAphbwpuRckhf6aoUmelKvswklts5bBFB6pUwedpFODEM70zYYrjh-Wzbt8FLOkqlaqq3yiFiTc86OWO5RCdyT-vbsWLMjU6Fx9c8bwF3mLQ-KkZgHeyFbkPGWAt864kg-E-92YPMqIg9_aH2fXTjUYdJhagIkR9nAH6nGsPUYRmZqoEwW3uXouC17n8j29TjMRPqEJQTt4RIveo025WQsN6-yh_fuJ3L0KjiguZxx6LxDZoaE" alt="Grilled Veg Sandwich" class="w-20 h-20 rounded-md object-cover shrink-0" data-stitch-original-src="122677fc7cb450ed===../../images/veg_sandwich.jpg">
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <div class="flex items-start justify-between gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Grilled Veg Sandwich</h3>
+                <span class="shrink-0 px-gutter-sm py-0.5 rounded-full bg-accent-soft text-light-secondary font-label text-label-sm" data-design-text-token="label-sm">Only a few left</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Fast Food · 4 portions remaining</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">₹45</span>
+                <button type="button" onclick="addToCart(&#39;Grilled Veg Sandwich&#39;, 45)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Add</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kanda Poha -->
+          <article data-category="Breakfast" class="food-card rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCimruUIkHBFIfjXEgLQCeg0GxKzfm-oLcsR-dRFOh898ieygrgG9zUqp14Yd6EjdkeLzdls9GNrYY5TbnNMBrtL5C6v8FdpQjJH3vBJCJkTmhkLu93_T6jJiqT9xxXf1sJNCjeAdunbMC4xRPU118SFWqvjdnFz607lbvf_gRuKQDccDidWUhkNGzxCoQ79uGoqpBbMW1QB5n4snhBKhqFUp5nlPGRX-SBUwfkODpBVEWBIw" alt="Kanda Poha" class="w-20 h-20 rounded-md object-cover shrink-0" data-stitch-original-src="61285486b3ab5db4===../../images/kanda_poha.jpg">
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <div class="flex items-start justify-between gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Kanda Poha</h3>
+                <span class="shrink-0 px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Available</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Breakfast · With sev &amp; lemon</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">₹25</span>
+                <button type="button" onclick="addToCart(&#39;Kanda Poha&#39;, 25)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Add</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Cutting Chai -->
+          <article data-category="Beverages" class="food-card rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBReZoi14OMXCKjNkddhP5RXdhl5SjYBfr14tX14D74q8R0NsnJxgTbOFkHjXMmbTpT1vVkNsfoNpQJC8ANIMtPA1Ky-cHef-xDo8NMvBZ0cMbeOgaQVWf7xcuzOSajYlSnkMkRp5c0wfRdfYe6-JjUl90wg0ZLhwC1VC2wMpwSp6LlaTk4V9kDXthMMkaxFmU_qh7s2mA1DSELHxv6Ti1DPZIJkDdHo1cRAjUPKnfs_aaRFdSP" alt="Cutting Chai" class="w-20 h-20 rounded-md object-cover shrink-0" data-stitch-original-src="6602e90ad17b55db===../../images/cutting_chai.jpg">
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <div class="flex items-start justify-between gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Cutting Chai</h3>
+                <span class="shrink-0 px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Available</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Beverages · Ginger &amp; cardamom</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">₹15</span>
+                <button type="button" onclick="addToCart(&#39;Cutting Chai&#39;, 15)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Add</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Cold Coffee -->
+          <article data-category="Beverages" class="food-card rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjQxXn2l-FZZAZPHY-mQ0ddL6tdD5ukDor2NPJCY9TDIQQR1h66uFDQk9kf96Iz6DBaPPVfdCgt8BzRx7rFk3PzHvg3T0WtqlPW7U9bxxsMzJdsvxwEPOt0waLu0Sa6KTgD15tS0eVo8-6114V6rqToNkxPV7WdOZbmcE20jHT6hwxb17Yx7k7pF1XXe6AF0dVdiymTF8TWZy1SoKNEFTIi2-zHpgMNkF_RLIbzcCW37cRFw" alt="Cold Coffee" class="w-20 h-20 rounded-md object-cover shrink-0" data-stitch-original-src="2a9e7e685a6767cf===../../images/cold_coffee.jpg">
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <div class="flex items-start justify-between gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Cold Coffee</h3>
+                <span class="shrink-0 px-gutter-sm py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Available</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Beverages · Chilled blended brew</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">₹40</span>
+                <button type="button" onclick="addToCart(&#39;Cold Coffee&#39;, 40)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Add</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Veg Thali -->
+          <article data-category="Meals" class="food-card rounded-lg bg-light-surface border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_hz9u4n4S5u58xxIzFOneuwFmg8G9RFqeCe3AfriOLi7JcMShw6tt9r_9HIR6svkcKdzFcH-nCHBS09946MnPVmaCVjNsAFobN7fJMT7bQ4hbu2d3tsK2A-3sMZweBaQxSYjkF3ZKCk1jRp5z-08zCRiAblT2qAOow8r8ob_3Zri1AiECLlsgiLiXnyDTwEihbUQcAkDSC8Rmv-hcBKxL7yfiWeMLuSaOWsHMvqsyVIpe" alt="Veg Thali" class="w-20 h-20 rounded-md object-cover shrink-0" data-stitch-original-src="3a37becf2c128c9b===../../images/veg_thali.jpg">
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <div class="flex items-start justify-between gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Veg Thali</h3>
+                <span class="shrink-0 px-gutter-sm py-0.5 rounded-full bg-accent-soft text-light-secondary font-label text-label-sm" data-design-text-token="label-sm">Only a few left</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Meals · Dal, sabzi, 2 chapati, rice</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">₹85</span>
+                <button type="button" onclick="addToCart(&#39;Veg Thali&#39;, 85)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Add</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Cart Summary + Navigation -->
+    <div class="sticky bottom-0 z-20 bg-light-surface border-t border-light-outline-variant">
+      <div id="cartBanner" class="px-page-margin py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">shopping_bag</span>
+          <span id="cartSummary" class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">4 items · ₹105</span>
+        </div>
+        <a href="../pickup-slot/SelectPickupTime.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+          <span data-design-text-token="label-md">Select Slot</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <nav aria-label="Primary" class="grid grid-cols-4 py-gutter-sm px-gutter-sm bg-light-surface">
+        <a href="StudentHome.html" class="flex flex-col items-center gap-1 py-1 text-light-primary" aria-current="page">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="#foodList" class="flex flex-col items-center gap-1 py-1 text-light-on-surface-variant hover:text-light-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">restaurant</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Menu</span>
+        </a>
+        <a href="../order-tracking/OrderTracking.html" class="flex flex-col items-center gap-1 py-1 text-light-on-surface-variant hover:text-light-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">My Orders</span>
+        </a>
+        <a href="../pickup-slot/SelectPickupTime.html" class="flex flex-col items-center gap-1 py-1 text-light-on-surface-variant hover:text-light-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+        </a>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    let cartCount = 4;
+    let cartTotal = 105;
+
+    function addToCart(name, price) {
+      cartCount += 1;
+      cartTotal += price;
+      document.getElementById('cartSummary').textContent = `${cartCount} items · ₹${cartTotal}`;
+    }
+
+    function filterCategory(category, btn) {
+      document.querySelectorAll('.cat-chip').forEach((chip) => {
+        chip.className = 'cat-chip shrink-0 inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-md';
+        chip.setAttribute('aria-pressed', 'false');
+      });
+      btn.className = 'cat-chip shrink-0 inline-flex items-center px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-md';
+      btn.setAttribute('aria-pressed', 'true');
+
+      document.querySelectorAll('.food-card').forEach((card) => {
+        const match = category === 'All' || card.dataset.category === category;
+        card.classList.toggle('hidden', !match);
+      });
+    }
+
+    document.getElementById('menuSearch').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('.food-card').forEach((card) => {
+        const text = card.textContent.toLowerCase();
+        card.classList.toggle('hidden', q && !text.includes(q));
+      });
+    });
+  </script>
+
+
+</body></html>

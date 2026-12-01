@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered student, staff, or admin profile in PCCOER Smart Canteen",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "department": { "type": "string", "maxLength": 80 },
+        "academicYear": { "type": "string", "maxLength": 40 },
+        "rollNumber": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["student", "staff", "admin"] },
+        "points": { "type": "number" },
+        "avatarUrl": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "role", "points", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Canteen menu category",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["categoryId", "name", "sortOrder", "isActive"]
+    },
+    "FoodItem": {
+      "title": "FoodItem",
+      "description": "Menu item with real-time stock, pricing, and surplus waste-reduction metadata",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "enum": ["Breakfast", "Snacks", "Meals", "Beverages", "Fast Food"] },
+        "price": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "availableQuantity": { "type": "number" },
+        "isAvailable": { "type": "boolean" },
+        "isVegetarian": { "type": "boolean" },
+        "allergens": { "type": "string", "maxLength": 160 },
+        "preparationTime": { "type": "number" },
+        "isSpecial": { "type": "boolean" },
+        "alternativeItemId": { "type": "string", "maxLength": 64 },
+        "surplusDiscountPercent": { "type": "number" },
+        "soldToday": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "itemName", "category", "price", "availableQuantity", "isAvailable", "isVegetarian", "updatedAt"]
+    },
+    "TimeSlot": {
+      "title": "TimeSlot",
+      "description": "College break pickup window with capacity and cutoff controls",
+      "type": "object",
+      "properties": {
+        "slotId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 40 },
+        "startTime": { "type": "string", "maxLength": 20 },
+        "endTime": { "type": "string", "maxLength": 20 },
+        "window": { "type": "string", "maxLength": 60 },
+        "maximumCapacity": { "type": "number" },
+        "reservedCount": { "type": "number" },
+        "bookingStatus": { "type": "string", "enum": ["Open", "Almost Full", "Closed"] },
+        "cutoffTime": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slotId", "name", "date", "startTime", "endTime", "maximumCapacity", "reservedCount", "bookingStatus"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Student canteen pre-order with server-verified payment status and pickup QR token",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayCode": { "type": "string", "maxLength": 32 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentClass": { "type": "string", "maxLength": 60 },
+        "itemDetails": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "packagingFee": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "slotId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "selectedSlot": { "type": "string", "maxLength": 100 },
+        "paymentMethod": { "type": "string", "maxLength": 32 },
+        "paymentProvider": { "type": "string", "maxLength": 80 },
+        "paymentRef": { "type": "string", "maxLength": 120 },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Verified", "Failed", "Refunded"] },
+        "orderStatus": { "type": "string", "enum": ["Placed", "Verified", "Preparing", "Ready", "Collected", "Cancelled"] },
+        "qrCodeToken": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "counter": { "type": "number" },
+        "pointsEarned": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "studentId", "itemDetails", "totalAmount", "slotId", "selectedSlot", "paymentStatus", "orderStatus", "qrCodeToken", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Normalized line item linked to an order for demand analytics",
+      "type": "object",
+      "properties": {
+        "orderItemId": { "type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemName": { "type": "string", "maxLength": 120 },
+        "quantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderItemId", "orderId", "studentId", "itemId", "itemName", "quantity", "unitPrice", "lineTotal", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Verified payment record associated with an order",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentProvider": { "type": "string", "maxLength": 80 },
+        "transactionReference": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Verified", "Failed", "Refunded"] },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentId", "orderId", "studentId", "paymentProvider", "transactionReference", "amount", "paymentStatus", "verifiedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Student order status and canteen announcement notification",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 400 },
+        "orderId": { "type": "string", "maxLength": 64 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "title", "message", "read", "createdAt"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Student feedback and ratings for food quality, hygiene, and service",
+      "type": "object",
+      "properties": {
+        "feedbackId": { "type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foodQualityRating": { "type": "number" },
+        "hygieneRating": { "type": "number" },
+        "serviceRating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["feedbackId", "studentId", "orderId", "foodQualityRating", "hygieneRating", "serviceRating", "createdAt"]
+    },
+    "HygieneLog": {
+      "title": "HygieneLog",
+      "description": "Daily cleanliness checklist entry, cold storage temperature, or quality report",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffName": { "type": "string", "maxLength": 120 },
+        "checklistType": { "type": "string", "enum": ["counter", "utensils", "prep", "handwashing", "temperature", "issue"] },
+        "completionStatus": { "type": "string", "enum": ["Verified", "Pending", "Issue Reported", "Resolved"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "fridgeTempC": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "staffId", "checklistType", "completionStatus", "notes", "timestamp"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Authorized canteen staff roster entry",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "counter": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "active", "createdAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global canteen configuration including college domain, packaging fee, and loyalty rules",
+      "type": "object",
+      "properties": {
+        "settingId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kitchenOnline": { "type": "boolean" },
+        "collegeEmailDomain": { "type": "string", "maxLength": 100 },
+        "enforceCollegeDomain": { "type": "boolean" },
+        "packagingFee": { "type": "number" },
+        "fridgeTempC": { "type": "number" },
+        "pointsPerOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["settingId", "kitchenOnline", "collegeEmailDomain", "enforceCollegeDomain", "packagingFee", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user profiles and role records"
+    },
+    "/foodItems/{itemId}": {
+      "schema": { "$ref": "#/entities/FoodItem" },
+      "description": "Live canteen food menu catalog and inventory counts"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Canteen food categories"
+    },
+    "/timeSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/TimeSlot" },
+      "description": "Configurable break pickup windows and capacity counters"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Student pre-orders, pickup QR tokens, and live status"
+    },
+    "/orderItems/{orderItemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Normalized line items for order analytics"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Verified payment transaction records"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user order status and canteen alerts"
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "Student order feedback and ratings"
+    },
+    "/hygieneLogs/{logId}": {
+      "schema": { "$ref": "#/entities/HygieneLog" },
+      "description": "Staff hygiene checklists, temperature logs, and quality issue reports"
+    },
+    "/staff/{uid}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Authorized canteen staff roster"
+    },
+    "/appSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Canteen configuration and operational settings"
+    }
+  }
+}
