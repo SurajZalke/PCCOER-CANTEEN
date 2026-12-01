@@ -1,7 +1,52 @@
 import type { CanteenState } from '../types/canteen.ts';
 
 export const STUDENT_AVATAR_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrA98wdn2WTBOj2MciW3tS0QKqGgQ20VwOAP_IlER3uS1nqUSqkt4E0gnVGqDVbhDZ3S8z_UdIBn5mbZh893P4zN0FJzHAfwvU3VYHjkzPIx1cJUSAZ3ZSWcahKls9paHokEMn4bdokMKAvQn1CRP2zBLEwQt-u5rm7wjt0KbTzt2hVUBYf92SOLjVEyql8wZ6hc-YCM9BiglEN88Wk7tDmgwsvkzioLP0eOUPWuTU25nfje7JD6SU8';
+  '/src/assets/images/pccoer_student_avatar_1796148086252.jpg';
+
+export const LOCAL_ITEM_IMAGES: Record<string, string> = {
+  'misal-pav': '/src/assets/images/pune_misal_pav_1796148041003.jpg',
+  'pune misal pav': '/src/assets/images/pune_misal_pav_1796148041003.jpg',
+  'vada-pav': '/src/assets/images/mumbai_vada_pav_1796148041650.jpg',
+  'vada pav': '/src/assets/images/mumbai_vada_pav_1796148041650.jpg',
+  'punjabi-samosa': '/src/assets/images/punjabi_samosa_1796148041078.jpg',
+  'punjabi samosa': '/src/assets/images/punjabi_samosa_1796148041078.jpg',
+  'grilled-veg-sandwich': '/src/assets/images/grilled_veg_sandwich_1796148041836.jpg',
+  'grilled veg sandwich': '/src/assets/images/grilled_veg_sandwich_1796148041836.jpg',
+  'kanda-poha': '/src/assets/images/kanda_poha_1796148064341.jpg',
+  'kanda poha': '/src/assets/images/kanda_poha_1796148064341.jpg',
+  'cutting-chai': '/src/assets/images/cutting_chai_1796148064825.jpg',
+  'cutting chai': '/src/assets/images/cutting_chai_1796148064825.jpg',
+  'cold-coffee': '/src/assets/images/cold_coffee_1796148065524.jpg',
+  'cold coffee': '/src/assets/images/cold_coffee_1796148065524.jpg',
+  'veg-thali': '/src/assets/images/indian_veg_thali_1796148066200.jpg',
+  'veg thali': '/src/assets/images/indian_veg_thali_1796148066200.jpg',
+};
+
+export function resolveSafeImageUrl(
+  rawUrl?: string,
+  itemKeyOrName?: string,
+  isAvatar = false
+): string {
+  const url = (rawUrl || '').trim();
+  const isBrokenAidaUrl = url.includes('lh3.googleusercontent.com/aida/');
+  if (url && !isBrokenAidaUrl) {
+    return url;
+  }
+  if (isAvatar) {
+    return STUDENT_AVATAR_URL;
+  }
+  const normalizedKey = (itemKeyOrName || '').trim().toLowerCase();
+  if (normalizedKey && LOCAL_ITEM_IMAGES[normalizedKey]) {
+    return LOCAL_ITEM_IMAGES[normalizedKey];
+  }
+  if (normalizedKey) {
+    const matched = Object.entries(LOCAL_ITEM_IMAGES).find(([k]) =>
+      normalizedKey.includes(k)
+    );
+    if (matched) return matched[1];
+  }
+  return LOCAL_ITEM_IMAGES['vada-pav'];
+}
 
 export const initialCanteenState: CanteenState = {
   student: {
@@ -35,8 +80,7 @@ export const initialCanteenState: CanteenState = {
       preparationTime: 5,
       isSpecial: true,
       soldToday: 24,
-      imageUrl:
-        'https://lh3.googleusercontent.com/aida/ALJJyrCv-De7n_dNYApi2FqlVgV-PY4dIXY6Y22g4xRGfgRmERlIB-zYxfBa9T597V-21FXbJhkGIOUEBoKfjxqcLBUqVhin2umJZyiAMUEpFTxqKC7n-HaQrlBd6SxXWnm3czdefzR465ftRESuaVl1cTl3Mr6nPiEFj68gmqfFOZ6XC_2UoaWtv8eSwVMchxBTGcdfv5s5lOgPN1Jo4K_zmZnv35CoNJet1Mwq_AKAVXq1Nh8e',
+      imageUrl: LOCAL_ITEM_IMAGES['misal-pav'],
     },
     {
       id: 'vada-pav',
@@ -50,8 +94,7 @@ export const initialCanteenState: CanteenState = {
       allergens: 'Gluten',
       preparationTime: 3,
       soldToday: 68,
-      imageUrl:
-        'https://lh3.googleusercontent.com/aida/ALJJyrDKAiioCYQREBvQ4TkYm7uSPWCjaK_fVRr2BepcQC1on9u1bySY71rwTMzaIx4iTbdnTidpKUb7vcoAez0ChJ1TQGHpLFJFeRAL7RHxUNMOopxx4D2AaPg4aloGsfnqvwj9O6Ceb9Di5N8UqMYNKHs995se98yOHYPqrthbnwPFJXnIBcFD5T3aRE2wschzGrINL7QruVXHxG3NdGXqV7iDBlLcbuBJ0s3O7hpOujBEkaU',
+      imageUrl: LOCAL_ITEM_IMAGES['vada-pav'],
     },
     {
       id: 'punjabi-samosa',
@@ -67,8 +110,7 @@ export const initialCanteenState: CanteenState = {
       nextBatchNote: 'Next batch at 1:00 PM',
       alternativeItemId: 'vada-pav',
       soldToday: 40,
-      imageUrl:
-        'https://lh3.googleusercontent.com/aida/ALJJyrBqK-cq7bqClpR7KISrQvQu4zNup5lvtwraWnYy7y1nAxMoJo7v8vNwl-G5DzS2fYukAM5F2pwa7uzmNKjMqmw51BeBF6XVdz7gsOdUH6e248AHRYLhuC13cCHo2H7NwWMbBMtMwpFIgynV4DWKBKA_wtWLyw4nJlwf3mdZMygkVYoPwqtw3Jvyg9jsnAm8KsezjFumUgFguhXrDVc-cB-LVRn2LjS1M0iDIr0E0kdr',
+      imageUrl: LOCAL_ITEM_IMAGES['punjabi-samosa'],
     },
     {
       id: 'grilled-veg-sandwich',
@@ -82,8 +124,7 @@ export const initialCanteenState: CanteenState = {
       allergens: 'Gluten, Dairy',
       preparationTime: 5,
       soldToday: 31,
-      imageUrl:
-        'https://lh3.googleusercontent.com/aida/ALJJyrAAphbwpuRckhf6aoUmelKvswklts5bBFB6pUwedpFODEM70zYYrjh-Wzbt8FLOkqlaqq3yiFiTc86OWO5RCdyT-vbsWLMjU6Fx9c8bwF3mLQ-KkZgHeyFbkPGWAt864kg-E-92YPMqIg9_aH2fXTjUYdJhagIkR9nAH6nGsPUYRmZqoEwW3uXouC17n8j29TjMRPqEJQTt4RIveo025WQsN6-yh_fuJ3L0KjiguZxx6LxDZoaE',
+      imageUrl: LOCAL_ITEM_IMAGES['grilled-veg-sandwich'],
     },
     {
       id: 'kanda-poha',
@@ -97,8 +138,7 @@ export const initialCanteenState: CanteenState = {
       allergens: 'Peanuts',
       preparationTime: 3,
       soldToday: 37,
-      imageUrl:
-        'https://lh3.googleusercontent.com/aida/ALJJyrCimruUIkHBFIfjXEgLQCeg0GxKzfm-oLcsR-dRFOh898ieygrgG9zUqp14Yd6EjdkeLzdls9GNrYY5TbnNMBrtL5C6v8FdpQjJH3vBJCJkTmhkLu93_T6jJiqT9xxXf1sJNCjeAdunbMC4xRPU118SFWqvjdnFz607lbvf_gRuKQDccDidWUhkNGzxCoQ79uGoqpBbMW1QB5n4snhBKhqFUp5nlPGRX-SBUwfkODpBVEWBIw',
+      imageUrl: LOCAL_ITEM_IMAGES['kanda-poha'],
     },
     {
       id: 'cutting-chai',
@@ -112,8 +152,7 @@ export const initialCanteenState: CanteenState = {
       allergens: 'Dairy',
       preparationTime: 2,
       soldToday: 54,
-      imageUrl:
-        'https://lh3.googleusercontent.com/aida/ALJJyrBReZoi14OMXCKjNkddhP5RXdhl5SjYBfr14tX14D74q8R0NsnJxgTbOFkHjXMmbTpT1vVkNsfoNpQJC8ANIMtPA1Ky-cHef-xDo8NMvBZ0cMbeOgaQVWf7xcuzOSajYlSnkMkRp5c0wfRdfYe6-JjUl90wg0ZLhwC1VC2wMpwSp6LlaTk4V9kDXthMMkaxFmU_qh7s2mA1DSELHxv6Ti1DPZIJkDdHo1cRAjUPKnfs_aaRFdSP',
+      imageUrl: LOCAL_ITEM_IMAGES['cutting-chai'],
     },
     {
       id: 'cold-coffee',
@@ -127,8 +166,7 @@ export const initialCanteenState: CanteenState = {
       allergens: 'Dairy',
       preparationTime: 3,
       soldToday: 26,
-      imageUrl:
-        'https://lh3.googleusercontent.com/aida/ALJJyrCjQxXn2l-FZZAZPHY-mQ0ddL6tdD5ukDor2NPJCY9TDIQQR1h66uFDQk9kf96Iz6DBaPPVfdCgt8BzRx7rFk3PzHvg3T0WtqlPW7U9bxxsMzJdsvxwEPOt0waLu0Sa6KTgD15tS0eVo8-6114V6rqToNkxPV7WdOZbmcE20jHT6hwxb17Yx7k7pF1XXe6AF0dVdiymTF8TWZy1SoKNEFTIi2-zHpgMNkF_RLIbzcCW37cRFw',
+      imageUrl: LOCAL_ITEM_IMAGES['cold-coffee'],
     },
     {
       id: 'veg-thali',
@@ -142,8 +180,7 @@ export const initialCanteenState: CanteenState = {
       allergens: 'Gluten, Dairy',
       preparationTime: 6,
       soldToday: 29,
-      imageUrl:
-        'https://lh3.googleusercontent.com/aida/ALJJyrB_hz9u4n4S5u58xxIzFOneuwFmg8G9RFqeCe3AfriOLi7JcMShw6tt9r_9HIR6svkcKdzFcH-nCHBS09946MnPVmaCVjNsAFobN7fJMT7bQ4hbu2d3tsK2A-3sMZweBaQxSYjkF3ZKCk1jRp5z-08zCRiAblT2qAOow8r8ob_3Zri1AiECLlsgiLiXnyDTwEihbUQcAkDSC8Rmv-hcBKxL7yfiWeMLuSaOWsHMvqsyVIpe',
+      imageUrl: LOCAL_ITEM_IMAGES['veg-thali'],
     },
   ],
   slots: [

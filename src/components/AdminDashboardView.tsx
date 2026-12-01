@@ -1919,10 +1919,10 @@ export function AdminDashboardView({
             <label className="flex flex-col gap-1 text-[12px] font-label font-semibold">
               <span>Food Image URL (optional)</span>
               <input
-                type="url"
+                type="text"
                 value={itemForm.imageUrl}
                 onChange={(e) => setItemForm({ ...itemForm, imageUrl: e.target.value })}
-                placeholder="https://..."
+                placeholder="/src/assets/images/... or https://..."
                 className="px-3 py-1.5 rounded-DEFAULT border border-light-outline-variant font-body font-normal text-[12px]"
               />
             </label>

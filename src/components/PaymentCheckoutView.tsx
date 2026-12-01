@@ -9,6 +9,20 @@ import type {
 import { CheckoutProgress } from './CheckoutProgress.tsx';
 import { StudentHeader, type StudentScreen } from './StudentHeader.tsx';
 
+export type PayuGatewayMode = 'payu-live' | 'payu-test' | 'sandbox-test';
+
+export interface PayuCheckoutSession {
+  txnid: string;
+  actionUrl: string;
+  amount: string;
+  mode: 'payu-live' | 'payu-test';
+  method: PaymentMethod;
+  provider: string;
+  discountAmount: number;
+  formFields: Record<string, string>;
+  awaitingConfirmation?: boolean;
+}
+
 interface PaymentCheckoutViewProps {
   student: StudentProfile;
   notifications: NotificationItem[];
@@ -31,7 +45,10 @@ interface PaymentCheckoutViewProps {
   onToggleRedeemPoints?: (val: boolean) => void;
   onOpenAuth?: () => void;
   onSignOut?: () => void;
-  razorpayMode?: 'razorpay-live' | 'razorpay-test' | 'sandbox-test';
+  payuMode?: PayuGatewayMode;
+  payuSession?: PayuCheckoutSession | null;
+  onLaunchPayu?: () => void;
+  onCancelPayu?: () => void;
 }
 
 export function PaymentCheckoutView({
@@ -56,12 +73,14 @@ export function PaymentCheckoutView({
   onToggleRedeemPoints,
   onOpenAuth,
   onSignOut,
-  razorpayMode = 'sandbox-test',
+  payuMode = 'sandbox-test',
+  payuSession = null,
+  onLaunchPayu,
+  onCancelPayu,
 }: PaymentCheckoutViewProps) {
   const [payMethod, setPayMethod] = useState<PaymentMethod>('UPI');
   const [upiApp, setUpiApp] = useState<'Google Pay' | 'PhonePe' | 'Paytm'>('Google Pay');
   const [selectedBank, setSelectedBank] = useState('SBI Campus NetBanking');
-  const [simState, setSimState] = useState<'clear' | 'pending' | 'failed'>('clear');
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const packagingFee = cart.length > 0 ? 5 : 0;
@@ -77,9 +96,6 @@ export function PaymentCheckoutView({
         : selectedBank;
 
   const handleCheckout = () => {
-    if (simState === 'failed') {
-      return;
-    }
     onPay(payMethod, providerLabel);
   };
 
@@ -255,7 +271,7 @@ export function PaymentCheckoutView({
               </div>
             </section>
 
-            {/* Payment Methods & Verification States */}
+            {/* Payment Methods & PayU Gateway Verification */}
             <div className="lg:col-span-7 flex flex-col gap-gutter-lg">
               <section className="flex flex-col gap-gutter-md">
                 <h2 className="font-headline text-[18px] font-semibold text-light-on-surface">
@@ -332,7 +348,7 @@ export function PaymentCheckoutView({
                         Debit &amp; Credit Cards
                       </span>
                       <span className="font-body text-[12px] text-light-on-surface-variant">
-                        Visa, Mastercard, RuPay
+                        Visa, Mastercard, RuPay via PayU
                       </span>
                     </div>
                   </div>
@@ -389,57 +405,77 @@ export function PaymentCheckoutView({
                 </label>
               </section>
 
-              {/* Backend Verification States Preview */}
+              {/* PayU Gateway Status & Hosted Checkout Launch Card */}
               <section className="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="font-label text-[12px] font-semibold text-light-on-surface-variant">
-                    Backend Verification States
-                  </span>
-                  <div className="flex items-center gap-gutter-xs">
-                    <button
-                      type="button"
-                      onClick={() => setSimState('pending')}
-                      className="px-2.5 py-1 rounded-sm bg-accent-soft text-light-secondary font-label text-[12px] font-semibold"
-                    >
-                      Pending
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSimState('failed')}
-                      className="px-2.5 py-1 rounded-sm bg-danger-soft text-on-danger-soft font-label text-[12px] font-semibold"
-                    >
-                      Failed
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSimState('clear')}
-                      className="px-2.5 py-1 rounded-sm bg-light-surface border border-light-outline-variant font-label text-[12px] font-semibold text-light-on-surface"
-                    >
-                      Reset
-                    </button>
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">
+                      verified_user
+                    </span>
+                    <span className="font-label text-[12px] font-semibold text-light-on-surface">
+                      PayU Payment Gateway
+                    </span>
                   </div>
+                  <span className="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-[11px] font-semibold">
+                    {payuMode === 'payu-live'
+                      ? 'PayU Live'
+                      : payuMode === 'payu-test'
+                        ? 'PayU Test Mode'
+                        : 'Sandbox Test Mode'}
+                  </span>
                 </div>
 
-                {simState === 'pending' && (
-                  <div className="rounded-DEFAULT p-gutter-sm bg-accent-soft text-light-secondary flex items-start gap-gutter-sm">
-                    <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
-                      hourglass_top
-                    </span>
-                    <span className="font-body text-[12px]">
-                      Payment pending bank verification. Do not press back until confirmed.
-                    </span>
-                  </div>
-                )}
-
-                {simState === 'failed' && (
-                  <div className="rounded-DEFAULT p-gutter-sm bg-danger-soft text-on-danger-soft flex items-start gap-gutter-sm">
-                    <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
-                      error
-                    </span>
-                    <span className="font-body text-[12px]">
-                      UPI transaction declined or timed out. No amount was debited; click Reset to
-                      retry payment.
-                    </span>
+                {payuSession && (
+                  <div className="rounded-DEFAULT border border-light-primary/30 bg-light-surface p-gutter-md flex flex-col gap-gutter-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-title text-[14px] font-semibold text-light-on-surface">
+                        {payuSession.awaitingConfirmation
+                          ? 'Awaiting PayU Confirmation...'
+                          : 'PayU Checkout Session Ready'}
+                      </span>
+                      <span className="font-mono text-[11px] text-light-on-surface-variant">
+                        {payuSession.txnid}
+                      </span>
+                    </div>
+                    <p className="font-body text-[12px] text-light-on-surface-variant">
+                      {payuSession.awaitingConfirmation
+                        ? 'Complete your payment in the PayU tab. Your order will confirm automatically once PayU sends the verified SHA-512 callback.'
+                        : 'Your transaction hash is signed. Click below to open the secure PayU checkout page in a new tab.'}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <form
+                        method="POST"
+                        action={payuSession.actionUrl}
+                        target="_blank"
+                        onSubmit={() => onLaunchPayu?.()}
+                      >
+                        {Object.entries(payuSession.formFields).map(([fieldKey, fieldValue]) => (
+                          <input key={fieldKey} type="hidden" name={fieldKey} value={fieldValue} />
+                        ))}
+                        <button
+                          type="submit"
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-[13px] font-semibold hover:opacity-95"
+                        >
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                            open_in_new
+                          </span>
+                          <span>
+                            {payuSession.awaitingConfirmation
+                              ? `Re-open PayU Checkout (₹${payuSession.amount})`
+                              : `Proceed to PayU (₹${payuSession.amount})`}
+                          </span>
+                        </button>
+                      </form>
+                      {onCancelPayu && (
+                        <button
+                          type="button"
+                          onClick={onCancelPayu}
+                          className="px-3 py-2 rounded-DEFAULT border border-light-outline-variant font-label text-[12px] font-semibold text-light-on-surface hover:bg-light-surface-container"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -453,11 +489,11 @@ export function PaymentCheckoutView({
                 )}
 
                 <p className="font-body text-[12px] text-light-on-surface-variant">
-                  {razorpayMode === 'razorpay-live'
-                    ? 'Razorpay Live Gateway active. Orders confirm only after HMAC signature verification.'
-                    : razorpayMode === 'razorpay-test'
-                      ? 'Razorpay Test Mode Gateway active. Orders confirm only after HMAC signature verification.'
-                      : 'Server-verified Test Mode active. Orders confirm only after backend verification succeeds.'}
+                  {payuMode === 'payu-live'
+                    ? 'PayU Live Gateway active. Orders confirm only after SHA-512 checksum verification.'
+                    : payuMode === 'payu-test'
+                      ? 'PayU Test Mode Gateway active. Orders confirm only after SHA-512 checksum verification.'
+                      : 'PayU Sandbox Test Mode active. Add PAYU_MERCHANT_KEY and PAYU_MERCHANT_SALT in Secrets for live PayU Hosted Checkout.'}
                 </p>
               </section>
             </div>
@@ -471,7 +507,7 @@ export function PaymentCheckoutView({
           <div className="max-w-4xl mx-auto px-page-margin md:px-6 py-gutter-md flex items-center justify-between gap-gutter-md">
             <div className="hidden sm:flex flex-col">
               <span className="font-body text-[12px] text-light-on-surface-variant">
-                Paying via {providerLabel}
+                Paying via {providerLabel} (PayU)
               </span>
               <span className="font-headline text-[16px] font-semibold text-light-on-surface tabular-nums">
                 Total ₹{totalPayable}
@@ -508,14 +544,20 @@ export function PaymentCheckoutView({
             ) : (
               <button
                 type="button"
-                disabled={isSubmitting || simState === 'failed'}
+                disabled={isSubmitting || Boolean(payuSession)}
                 onClick={handleCheckout}
                 className="w-full sm:w-auto sm:min-w-[240px] inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-[14px] font-semibold hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed tabular-nums min-h-[44px]"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   {isSubmitting ? 'hourglass_top' : 'lock'}
                 </span>
-                <span>{isSubmitting ? 'Verifying Payment...' : `Pay ₹${totalPayable} Now`}</span>
+                <span>
+                  {isSubmitting
+                    ? 'Verifying PayU...'
+                    : payuSession
+                      ? 'Complete PayU Above'
+                      : `Pay ₹${totalPayable} via PayU`}
+                </span>
               </button>
             )}
           </div>

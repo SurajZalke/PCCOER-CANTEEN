@@ -132,6 +132,10 @@
         "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "paymentProvider": { "type": "string", "maxLength": 80 },
         "transactionReference": { "type": "string", "maxLength": 120 },
+        "payuTxnId": { "type": "string", "maxLength": 120 },
+        "payuMihpayId": { "type": "string", "maxLength": 120 },
+        "razorpayOrderId": { "type": "string", "maxLength": 120 },
+        "razorpayPaymentId": { "type": "string", "maxLength": 120 },
         "amount": { "type": "number" },
         "paymentStatus": { "type": "string", "enum": ["Pending", "Verified", "Failed", "Refunded"] },
         "verifiedAt": { "type": "string", "format": "date-time" }

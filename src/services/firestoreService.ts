@@ -18,7 +18,7 @@ import {
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import type { User as FirebaseUser } from 'firebase/auth';
-import { initialCanteenState, STUDENT_AVATAR_URL } from '../data/initialData.ts';
+import { initialCanteenState, resolveSafeImageUrl } from '../data/initialData.ts';
 import { db, handleFirestoreError, OperationType, storage } from '../firebase.ts';
 import type {
   AppSettingsRecord,
@@ -111,7 +111,11 @@ export async function ensureUserProfile(
         rollNo: (data.rollNumber as string) || 'PCCOER-STU',
         role,
         points: typeof data.points === 'number' ? data.points : 140,
-        avatarUrl: (data.avatarUrl as string) || fbUser.photoURL || STUDENT_AVATAR_URL,
+        avatarUrl: resolveSafeImageUrl(
+          (data.avatarUrl as string) || fbUser.photoURL || undefined,
+          undefined,
+          true
+        ),
       };
     }
 
@@ -130,7 +134,7 @@ export async function ensureUserProfile(
       rollNumber: (extra?.rollNo || `PCCOER-${fbUser.uid.slice(0, 5).toUpperCase()}`).slice(0, 40),
       role: assignedRole,
       points: 140,
-      avatarUrl: (fbUser.photoURL || STUDENT_AVATAR_URL).slice(0, 600),
+      avatarUrl: resolveSafeImageUrl(fbUser.photoURL || undefined, undefined, true).slice(0, 600),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
@@ -232,6 +236,18 @@ export async function seedInitialFirestoreData(adminUid: string, adminName: stri
           updatedAt: serverTimestamp(),
         });
       }
+    } else {
+      for (const foodDoc of foodSnap.docs) {
+        const d = foodDoc.data();
+        const rawImg = (d.imageUrl as string) || '';
+        if (!rawImg || rawImg.includes('lh3.googleusercontent.com/aida/')) {
+          hasWrites = true;
+          batch.update(foodDoc.ref, {
+            imageUrl: resolveSafeImageUrl(rawImg, (d.itemId as string) || foodDoc.id || (d.itemName as string)),
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }
     }
 
     if (slotSnap.empty) {
@@ -315,7 +331,10 @@ export function subscribeFoodItems(
           isVegetarian: Boolean(x.isVegetarian ?? true),
           allergens: (x.allergens as string) || '',
           preparationTime: Number(x.preparationTime) || 4,
-          imageUrl: (x.imageUrl as string) || '',
+          imageUrl: resolveSafeImageUrl(
+            x.imageUrl as string | undefined,
+            (x.itemId as string) || d.id || (x.itemName as string)
+          ),
           isSpecial: Boolean(x.isSpecial),
           alternativeItemId: (x.alternativeItemId as string) || undefined,
           surplusDiscountPercent: Number(x.surplusDiscountPercent) || 0,
@@ -520,6 +539,8 @@ export function subscribePayments(
             studentId: x.studentId as string,
             paymentProvider: x.paymentProvider as string,
             transactionReference: x.transactionReference as string,
+            payuTxnId: x.payuTxnId as string | undefined,
+            payuMihpayId: x.payuMihpayId as string | undefined,
             razorpayOrderId: x.razorpayOrderId as string | undefined,
             razorpayPaymentId: x.razorpayPaymentId as string | undefined,
             amount: Number(x.amount) || 0,
@@ -638,6 +659,8 @@ export async function placeOrderTransaction(params: {
   paymentMethod: PaymentMethod;
   paymentProvider: string;
   transactionReference: string;
+  payuTxnId?: string;
+  payuMihpayId?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   redeemPoints?: boolean;
@@ -649,6 +672,8 @@ export async function placeOrderTransaction(params: {
     paymentMethod,
     paymentProvider,
     transactionReference,
+    payuTxnId,
+    payuMihpayId,
     razorpayOrderId,
     razorpayPaymentId,
     redeemPoints,
@@ -834,6 +859,8 @@ export async function placeOrderTransaction(params: {
         studentId: student.uid,
         paymentProvider: safePaymentProvider,
         transactionReference: safeTransactionRef,
+        ...(payuTxnId ? { payuTxnId: payuTxnId.slice(0, 120) } : {}),
+        ...(payuMihpayId ? { payuMihpayId: payuMihpayId.slice(0, 120) } : {}),
         ...(razorpayOrderId ? { razorpayOrderId: razorpayOrderId.slice(0, 120) } : {}),
         ...(razorpayPaymentId ? { razorpayPaymentId: razorpayPaymentId.slice(0, 120) } : {}),
         amount: totalAmount,
@@ -1021,7 +1048,7 @@ export async function createFoodItemInFirestore(payload: {
       description: (payload.description || 'Freshly prepared at PCCOER Canteen').trim().slice(0, 300),
       category: payload.category,
       price: Math.max(1, Math.round(payload.price)),
-      imageUrl: payload.imageUrl || initialCanteenState.menu[1].imageUrl,
+      imageUrl: resolveSafeImageUrl(payload.imageUrl, payload.name),
       availableQuantity: Math.max(0, Math.round(payload.stock)),
       isAvailable: payload.stock > 0,
       isVegetarian: payload.isVegetarian ?? true,

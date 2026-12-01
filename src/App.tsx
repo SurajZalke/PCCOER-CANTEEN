@@ -5,7 +5,11 @@ import { AuthModal } from './components/AuthModal.tsx';
 import { LoginHeader, type LoginRoleTab } from './components/LoginHeader.tsx';
 import { OrderConfirmationView } from './components/OrderConfirmationView.tsx';
 import { OrderTrackingView } from './components/OrderTrackingView.tsx';
-import { PaymentCheckoutView } from './components/PaymentCheckoutView.tsx';
+import {
+  PaymentCheckoutView,
+  type PayuCheckoutSession,
+  type PayuGatewayMode,
+} from './components/PaymentCheckoutView.tsx';
 import { SelectPickupTimeView } from './components/SelectPickupTimeView.tsx';
 import { StaffLogin } from './components/StaffLogin.tsx';
 import type { StudentScreen } from './components/StudentHeader.tsx';
@@ -67,13 +71,17 @@ import type {
   TimeSlot,
 } from './types/canteen.ts';
 
-declare global {
-  interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => {
-      open: () => void;
-    };
-  }
+interface PendingPayuDraft {
+  txnid: string;
+  cart: CartItem[];
+  slotId: string;
+  method: PaymentMethod;
+  provider: string;
+  discountAmount: number;
+  mode: PayuGatewayMode;
 }
+
+const PENDING_PAYU_STORAGE_KEY = 'pccoer_pending_payu';
 
 export default function App() {
   const [fbUser, setFbUser] = useState<FirebaseUser | null>(null);
@@ -117,9 +125,8 @@ export default function App() {
   const [isPaying, setIsPaying] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
-  const [razorpayMode, setRazorpayMode] = useState<
-    'razorpay-live' | 'razorpay-test' | 'sandbox-test'
-  >('sandbox-test');
+  const [payuMode, setPayuMode] = useState<PayuGatewayMode>('sandbox-test');
+  const [payuSession, setPayuSession] = useState<PayuCheckoutSession | null>(null);
 
   const isCatalogSeeded = liveMenu.length > 0 && liveSlots.length > 0;
   const kitchenOnline = appSettings?.kitchenOnline ?? true;
@@ -166,16 +173,14 @@ export default function App() {
     };
   }, []);
 
-  // Startup health check + Razorpay config check + FCM foreground listener
+  // Startup health check + PayU config check + FCM foreground listener
   useEffect(() => {
     testConnection();
-    fetch('/api/payments/razorpay/config')
+    fetch('/api/payments/payu/config')
       .then((r) => (r.ok ? r.json() : null))
-      .then(
-        (cfg: { mode?: 'razorpay-live' | 'razorpay-test' | 'sandbox-test' } | null) => {
-          if (cfg?.mode) setRazorpayMode(cfg.mode);
-        }
-      )
+      .then((cfg: { mode?: PayuGatewayMode } | null) => {
+        if (cfg?.mode) setPayuMode(cfg.mode);
+      })
       .catch(() => {});
 
     let unsubMsg: (() => void) | undefined;
@@ -437,6 +442,168 @@ export default function App() {
     );
   };
 
+  const finalizePayuTransaction = useCallback(
+    async (draft: PendingPayuDraft) => {
+      setIsPaying(true);
+      setPaymentError(null);
+      try {
+        const verifyRes = await fetch('/api/payments/payu/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            txnid: draft.txnid,
+            mode: draft.mode,
+            method: draft.method,
+            provider: draft.provider,
+          }),
+        });
+        const verifyData = (await verifyRes.json()) as {
+          verified?: boolean;
+          txnid?: string;
+          mihpayid?: string;
+          transactionReference?: string;
+          error?: string;
+        };
+        if (!verifyRes.ok || !verifyData.verified || !verifyData.transactionReference) {
+          setPaymentError(verifyData.error || 'PayU payment verification failed on server.');
+          return;
+        }
+
+        const createdOrder = await placeOrderTransaction({
+          student,
+          cart: draft.cart,
+          slotId: draft.slotId,
+          paymentMethod: draft.method,
+          paymentProvider: draft.provider,
+          transactionReference: verifyData.transactionReference,
+          payuTxnId: verifyData.txnid || draft.txnid,
+          payuMihpayId: verifyData.mihpayid,
+          redeemPoints: draft.discountAmount > 0,
+        });
+
+        sessionStorage.removeItem(PENDING_PAYU_STORAGE_KEY);
+        setPayuSession(null);
+        setStudent((prev) => ({
+          ...prev,
+          points: Math.max(
+            0,
+            prev.points - (draft.discountAmount > 0 ? 50 : 0) + (createdOrder.pointsEarned || 10)
+          ),
+        }));
+        setActiveOrderId(createdOrder.id);
+        setCart([]);
+        setRedeemPoints(false);
+        setStudentScreen('confirmation');
+      } catch (err) {
+        setPaymentError(
+          err instanceof Error ? err.message : 'Unable to complete PayU payment verification.'
+        );
+      } finally {
+        setIsPaying(false);
+      }
+    },
+    [student]
+  );
+
+  // Resume PayU callback redirect if PayU returned in the same browser tab
+  useEffect(() => {
+    if (!fbUser || !isVerifiedUser || !student.uid) return;
+    const params = new URLSearchParams(window.location.search);
+    const returnedTxnId = params.get('payu_txnid');
+    const returnedStatus = params.get('payu_status');
+    if (!returnedTxnId) return;
+
+    const cleanUrl = window.location.pathname + (window.location.hash || '');
+    window.history.replaceState(null, '', cleanUrl);
+
+    let savedDraft: PendingPayuDraft | null = null;
+    try {
+      const raw = sessionStorage.getItem(PENDING_PAYU_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as PendingPayuDraft;
+        if (parsed.txnid === returnedTxnId) {
+          savedDraft = parsed;
+          setCart(parsed.cart);
+          setSelectedSlotId(parsed.slotId);
+        }
+      }
+    } catch {
+      savedDraft = null;
+    }
+
+    setStudentScreen('checkout');
+
+    if (returnedStatus !== 'success') {
+      sessionStorage.removeItem(PENDING_PAYU_STORAGE_KEY);
+      setPayuSession(null);
+      setPaymentError('PayU transaction was declined or cancelled. No order was placed.');
+      return;
+    }
+
+    if (savedDraft) {
+      void finalizePayuTransaction(savedDraft);
+    }
+  }, [fbUser, isVerifiedUser, student.uid, finalizePayuTransaction]);
+
+  // Listen for PayU callback postMessage + poll status when awaiting PayU tab confirmation
+  useEffect(() => {
+    if (!payuSession?.awaitingConfirmation) return;
+
+    let stopped = false;
+
+    const handleStatusCheck = async () => {
+      try {
+        const res = await fetch(`/api/payments/payu/status/${encodeURIComponent(payuSession.txnid)}`);
+        if (!res.ok) return;
+        const statusData = (await res.json()) as {
+          status?: 'pending' | 'success' | 'failed';
+          verified?: boolean;
+          error?: string;
+        };
+        if (stopped) return;
+
+        if (statusData.status === 'success' && statusData.verified) {
+          stopped = true;
+          await finalizePayuTransaction({
+            txnid: payuSession.txnid,
+            cart,
+            slotId: selectedSlot?.id || selectedSlotId,
+            method: payuSession.method,
+            provider: payuSession.provider,
+            discountAmount: payuSession.discountAmount,
+            mode: payuSession.mode,
+          });
+        } else if (statusData.status === 'failed') {
+          stopped = true;
+          sessionStorage.removeItem(PENDING_PAYU_STORAGE_KEY);
+          setPayuSession(null);
+          setPaymentError(statusData.error || 'PayU payment failed or was cancelled.');
+        }
+      } catch {
+        // Keep polling transiently
+      }
+    };
+
+    const onMessageEvent = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as { type?: string; txnid?: string } | null;
+      if (data?.type === 'PAYU_PAYMENT_RESULT' && data.txnid === payuSession.txnid) {
+        void handleStatusCheck();
+      }
+    };
+
+    window.addEventListener('message', onMessageEvent);
+    const interval = window.setInterval(() => {
+      void handleStatusCheck();
+    }, 1500);
+
+    return () => {
+      stopped = true;
+      window.removeEventListener('message', onMessageEvent);
+      window.clearInterval(interval);
+    };
+  }, [payuSession, cart, selectedSlot, selectedSlotId, finalizePayuTransaction]);
+
   const handlePay = async (method: PaymentMethod, provider: string) => {
     if (!selectedSlot || cart.length === 0) return;
     if (!isSignedIn || !isVerifiedUser) {
@@ -450,154 +617,72 @@ export default function App() {
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
       const discountAmount = redeemPoints && student.points >= 50 && subtotal > 10 ? 10 : 0;
 
-      // Step 1: Create server-side Razorpay order
-      const createRes = await fetch('/api/payments/razorpay/create-order', {
+      // Step 1: Create server-side PayU transaction & SHA-512 hash
+      const createRes = await fetch('/api/payments/payu/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: cart.map((c) => ({ name: c.name, price: c.price, quantity: c.quantity })),
           discountAmount,
           packagingFee: 5,
+          studentName: student.name,
+          studentEmail: student.email || fbUser?.email || 'student@pccoer.in',
+          studentPhone: student.phone || fbUser?.phoneNumber || '9999999999',
+          slotId: selectedSlot.id,
+          method,
+          provider,
         }),
       });
       const orderInit = (await createRes.json()) as {
-        mode?: 'razorpay-live' | 'razorpay-test' | 'sandbox-test';
-        keyId?: string | null;
-        razorpayOrderId?: string;
-        amountInPaise?: number;
+        mode?: PayuGatewayMode;
+        txnid?: string;
+        amount?: string;
+        actionUrl?: string | null;
+        formFields?: Record<string, string> | null;
         error?: string;
       };
-      if (!createRes.ok || !orderInit.razorpayOrderId) {
-        setPaymentError(orderInit.error || 'Could not initialize payment gateway.');
+      if (!createRes.ok || !orderInit.txnid) {
+        setPaymentError(orderInit.error || 'Could not initialize PayU payment gateway.');
         return;
       }
 
-      // Step 2: Obtain Razorpay response (real Checkout modal if keyId configured, else Sandbox Test verification)
-      let verificationPayload: {
-        razorpay_order_id: string;
-        razorpay_payment_id?: string;
-        razorpay_signature?: string;
-        mode: 'razorpay-live' | 'razorpay-test' | 'sandbox-test';
-        method: PaymentMethod;
-        provider: string;
-      };
-
-      if (
-        (orderInit.mode === 'razorpay-test' || orderInit.mode === 'razorpay-live') &&
-        orderInit.keyId
-      ) {
-        if (!window.Razorpay) {
-          await new Promise<void>((resolve, reject) => {
-            const existingScript = document.querySelector<HTMLScriptElement>(
-              'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
-            );
-            if (existingScript) {
-              existingScript.addEventListener('load', () => resolve(), { once: true });
-              existingScript.addEventListener(
-                'error',
-                () => reject(new Error('Failed to load Razorpay Checkout script.')),
-                { once: true }
-              );
-              setTimeout(() => {
-                if (window.Razorpay) resolve();
-                else reject(new Error('Razorpay Checkout script timed out.'));
-              }, 5000);
-              return;
-            }
-            const script = document.createElement('script');
-            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-            script.async = true;
-            script.onload = () => resolve();
-            script.onerror = () => reject(new Error('Failed to load Razorpay Checkout script.'));
-            document.head.appendChild(script);
-          });
-        }
-
-        verificationPayload = await new Promise((resolve, reject) => {
-          const rzp = new window.Razorpay!({
-            key: orderInit.keyId,
-            amount: orderInit.amountInPaise,
-            currency: 'INR',
-            name: 'PCCOER Smart Canteen',
-            description: `${selectedSlot.name} Pickup`,
-            order_id: orderInit.razorpayOrderId,
-            prefill: {
-              name: student.name,
-              email: student.email || '',
-              contact: student.phone || '',
-            },
-            theme: { color: '#14532D' },
-            handler: (resp: {
-              razorpay_order_id: string;
-              razorpay_payment_id: string;
-              razorpay_signature: string;
-            }) => {
-              resolve({
-                razorpay_order_id: resp.razorpay_order_id,
-                razorpay_payment_id: resp.razorpay_payment_id,
-                razorpay_signature: resp.razorpay_signature,
-                mode: orderInit.mode === 'razorpay-live' ? 'razorpay-live' : 'razorpay-test',
-                method,
-                provider,
-              });
-            },
-            modal: {
-              ondismiss: () => reject(new Error('Payment window closed before completion.')),
-            },
-          });
-          rzp.open();
-        });
-      } else {
-        verificationPayload = {
-          razorpay_order_id: orderInit.razorpayOrderId,
-          mode: 'sandbox-test',
-          method,
-          provider,
-        };
-      }
-
-      // Step 3: Verify payment on backend before confirming order
-      const verifyRes = await fetch('/api/payments/razorpay/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(verificationPayload),
-      });
-      const verifyData = (await verifyRes.json()) as {
-        verified?: boolean;
-        transactionReference?: string;
-        razorpayOrderId?: string;
-        razorpayPaymentId?: string;
-        error?: string;
-      };
-      if (!verifyRes.ok || !verifyData.verified || !verifyData.transactionReference) {
-        setPaymentError(verifyData.error || 'Payment verification failed on server.');
-        return;
-      }
-
-      // Step 4: Atomically commit order, orderItems, payment, slot booking, stock & loyalty points to Firestore
-      const createdOrder = await placeOrderTransaction({
-        student,
+      const activeMode: PayuGatewayMode = orderInit.mode || 'sandbox-test';
+      const draft: PendingPayuDraft = {
+        txnid: orderInit.txnid,
         cart,
         slotId: selectedSlot.id,
-        paymentMethod: method,
-        paymentProvider: provider,
-        transactionReference: verifyData.transactionReference,
-        razorpayOrderId: verifyData.razorpayOrderId,
-        razorpayPaymentId: verifyData.razorpayPaymentId,
-        redeemPoints: discountAmount > 0,
-      });
+        method,
+        provider,
+        discountAmount,
+        mode: activeMode,
+      };
 
-      setStudent((prev) => ({
-        ...prev,
-        points: Math.max(0, prev.points - (discountAmount > 0 ? 50 : 0) + (createdOrder.pointsEarned || 10)),
-      }));
-      setActiveOrderId(createdOrder.id);
-      setCart([]);
-      setRedeemPoints(false);
-      setStudentScreen('confirmation');
+      // Step 2: If PayU Live or Test credentials are configured, prepare signed PayU Hosted Checkout form
+      if (
+        (activeMode === 'payu-test' || activeMode === 'payu-live') &&
+        orderInit.actionUrl &&
+        orderInit.formFields
+      ) {
+        sessionStorage.setItem(PENDING_PAYU_STORAGE_KEY, JSON.stringify(draft));
+        setPayuSession({
+          txnid: orderInit.txnid,
+          actionUrl: orderInit.actionUrl,
+          amount: orderInit.amount || String(subtotal + 5 - discountAmount),
+          mode: activeMode,
+          method,
+          provider,
+          discountAmount,
+          formFields: orderInit.formFields,
+          awaitingConfirmation: false,
+        });
+        return;
+      }
+
+      // Sandbox Test Mode when PAYU_MERCHANT_KEY / PAYU_MERCHANT_SALT are not configured
+      await finalizePayuTransaction(draft);
     } catch (err) {
       setPaymentError(
-        err instanceof Error ? err.message : 'Unable to complete payment verification.'
+        err instanceof Error ? err.message : 'Unable to complete PayU payment initialization.'
       );
     } finally {
       setIsPaying(false);
@@ -774,7 +859,16 @@ export default function App() {
             onToggleRedeemPoints={setRedeemPoints}
             onOpenAuth={handleOpenStudentAuth}
             onSignOut={handleSignOut}
-            razorpayMode={razorpayMode}
+            payuMode={payuMode}
+            payuSession={payuSession}
+            onLaunchPayu={() => {
+              setPayuSession((prev) => (prev ? { ...prev, awaitingConfirmation: true } : prev));
+            }}
+            onCancelPayu={() => {
+              sessionStorage.removeItem(PENDING_PAYU_STORAGE_KEY);
+              setPayuSession(null);
+              setPaymentError(null);
+            }}
           />
         );
 

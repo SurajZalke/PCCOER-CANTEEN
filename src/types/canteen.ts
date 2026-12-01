@@ -108,6 +108,8 @@ export interface PaymentRecord {
   studentId: string;
   paymentProvider: string;
   transactionReference: string;
+  payuTxnId?: string;
+  payuMihpayId?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   amount: number;

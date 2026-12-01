@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { resolveSafeImageUrl } from '../data/initialData.ts';
 
 interface SafeImageProps {
   src?: string;
@@ -15,9 +16,14 @@ export function SafeImage({
   fallbackIcon = 'restaurant',
   isAvatar = false,
 }: SafeImageProps) {
-  const [failed, setFailed] = useState(!src);
+  const resolvedSrc = src ? resolveSafeImageUrl(src, alt, isAvatar) : '';
+  const [failed, setFailed] = useState(!resolvedSrc);
 
-  if (failed || !src) {
+  useEffect(() => {
+    setFailed(!resolvedSrc);
+  }, [resolvedSrc]);
+
+  if (failed || !resolvedSrc) {
     return (
       <div
         role="img"
@@ -36,7 +42,7 @@ export function SafeImage({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

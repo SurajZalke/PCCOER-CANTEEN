@@ -217,7 +217,8 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'paymentId', 'orderId', 'studentId', 'paymentProvider',
-          'transactionReference', 'razorpayOrderId', 'razorpayPaymentId',
+          'transactionReference', 'payuTxnId', 'payuMihpayId',
+          'razorpayOrderId', 'razorpayPaymentId',
           'amount', 'paymentStatus', 'verifiedAt'
         ]) &&
         data.paymentId == payId &&
@@ -225,6 +226,8 @@ service cloud.firestore {
         isValidId(data.studentId) &&
         data.paymentProvider is string && data.paymentProvider.size() <= 80 &&
         data.transactionReference is string && data.transactionReference.size() <= 120 &&
+        (!('payuTxnId' in data) || (data.payuTxnId is string && data.payuTxnId.size() <= 120)) &&
+        (!('payuMihpayId' in data) || (data.payuMihpayId is string && data.payuMihpayId.size() <= 120)) &&
         (!('razorpayOrderId' in data) || (data.razorpayOrderId is string && data.razorpayOrderId.size() <= 120)) &&
         (!('razorpayPaymentId' in data) || (data.razorpayPaymentId is string && data.razorpayPaymentId.size() <= 120)) &&
         data.amount is number && data.amount > 0 &&
